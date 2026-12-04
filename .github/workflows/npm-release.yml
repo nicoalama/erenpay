@@ -1,0 +1,138 @@
+name: Release to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión semver a publicar (ej. 0.1.0)"
+        required: true
+        type: string
+      dry_run:
+        description: "Solo build, typecheck y tests, sin publicar en npm"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  release:
+    name: Build, test y publicar
+    runs-on: ubuntu-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      NPM_CONFIG_PROVENANCE: "true"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Tests
+        run: pnpm test
+
+      - name: Resolver versión
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "release" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="${{ inputs.version }}"
+          fi
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "Versión inválida: '$VERSION'. Usá semver, por ejemplo 0.1.0." >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Publicando versión $VERSION"
+
+      - name: Verificar que la versión no esté publicada
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.version }}"
+          for pkg in zenipay zenipay-react; do
+            if npm view "$pkg@$VERSION" version >/dev/null 2>&1; then
+              echo "La versión $VERSION de $pkg ya existe en npm. Elegí otra versión." >&2
+              exit 1
+            fi
+          done
+
+      - name: Aplicar versión a los paquetes
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.version }}"
+          VERSION="$VERSION" node -e '
+            const fs = require("node:fs");
+            const version = process.env.VERSION;
+            for (const file of ["packages/core/package.json", "packages/react/package.json"]) {
+              const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
+              pkg.version = version;
+              fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + "\n");
+            }
+          '
+
+      - name: Rebuild con la versión final
+        run: pnpm build
+
+      - name: Publicar zenipay
+        id: publish-core
+        if: ${{ !inputs.dry_run }}
+        run: pnpm --filter zenipay publish --access public --no-git-checks --provenance
+
+      - name: Publicar zenipay-react
+        id: publish-react
+        if: ${{ !inputs.dry_run }}
+        run: pnpm --filter zenipay-react publish --access public --no-git-checks --provenance
+
+      - name: Verificar publicación
+        if: ${{ !inputs.dry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.version }}"
+          for attempt in 1 2 3 4 5; do
+            if npm view "zenipay@$VERSION" version >/dev/null 2>&1 && \
+               npm view "zenipay-react@$VERSION" version >/dev/null 2>&1; then
+              echo "Publicado zenipay@$VERSION y zenipay-react@$VERSION"
+              exit 0
+            fi
+            echo "Esperando propagación de npm (intento $attempt)…"
+            sleep 10
+          done
+          echo "La verificación de npm falló." >&2
+          exit 1
+
+      - name: Marcar publicación incompleta
+        if: failure() && steps.publish-core.outcome == 'success' && steps.publish-react.outcome != 'success'
+        shell: bash
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          npm deprecate "zenipay@$VERSION" "Publicación incompleta: zenipay-react no se publicó. Usá una versión nueva." || true

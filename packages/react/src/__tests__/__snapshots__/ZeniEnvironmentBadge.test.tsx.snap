@@ -1,0 +1,5 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ZeniEnvironmentBadge > coincide con el snapshot de dev 1`] = `"<div role="status" aria-label="Ambiente de prueba: DEV MODE · Transacciones de prueba" data-zeni-environment="dev" data-zeni-risk="true" style="display: inline-flex; align-items: center; gap: 0.4em; padding: 0.35em 0.7em; border-radius: 999px; font-size: 0.8em; font-weight: 600; line-height: 1.2; color: rgb(124, 45, 18); background: rgb(255, 237, 213); border: 1px solid rgb(245, 158, 11);"><span aria-hidden="true">⚠</span><span>DEV MODE · Transacciones de prueba</span></div>"`;
+
+exports[`ZeniEnvironmentBadge > coincide con el snapshot de producción 1`] = `"<div role="status" aria-label="Ambiente: Producción" data-zeni-environment="prod" data-zeni-risk="false" style="display: inline-flex; align-items: center; gap: 0.4em; padding: 0.35em 0.7em; border-radius: 999px; font-size: 0.8em; font-weight: 600; line-height: 1.2; color: rgb(55, 65, 81); background: rgb(243, 244, 246); border: 1px solid rgb(209, 213, 219);"><span>Producción</span></div>"`;
