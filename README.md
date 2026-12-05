@@ -11,7 +11,7 @@ administración en caliente ni base de datos.
 packages/core    SDK core: ZeniConfig, getConfig(), createZeniPay(), charge()
 packages/react   Hooks y componentes React
 docs/            Guía de integración y ejemplos
-apps/*           (pendiente) playground Next.js
+apps/playground  Playground Next.js
 ```
 
 ## Requisitos
@@ -223,41 +223,75 @@ Ethereum, Base y Polygon mainnet.
 ## Scripts
 
 ```bash
-pnpm build      # tsup: ESM + CJS + tipos
-pnpm test       # vitest
-pnpm typecheck  # tsc --noEmit
+pnpm build          # tsup: ESM + CJS + tipos
+pnpm lint           # ESLint
+pnpm test           # vitest
+pnpm test:coverage  # vitest + cobertura (lcov en cada paquete)
+pnpm typecheck      # tsc --noEmit
 ```
+
+## CI, seguridad y límites de Actions
+
+`ci.yml` llama al workflow reutilizable `verify.yml`, que corre en cada push y
+pull request a `main`:
+
+- lint con ESLint;
+- build, typecheck y tests en Node 20 y 22 (matriz);
+- cobertura con Vitest y umbrales en `zenipay` y `zenipay-react`;
+- `pnpm audit --prod --audit-level high` como aviso, no como bloqueo.
+
+La cobertura queda como artifact de Actions. En GitHub Free, los repos privados
+consumen el compute incluido: USD 12/mes (≈2.000 minutos Linux) y 500 MB de
+artifacts. Los repos públicos no consumen minutos. La matriz agrega un job por
+versión de Node, así que cada push cuesta más minutos que un CI de un solo job.
+
+`codeql.yml` y `dependency-review.yml` quedan preparados pero inactivos en este
+repo privado con plan Free: CodeQL y Dependency Review requieren GitHub Code
+Security (antes GHAS). Se activan solos si el repo pasa a público, o si se
+contrata la licencia y se define la variable `GHAS_ENABLED=true`.
 
 ## Publicación
 
-El repo tiene dos workflows en `.github/workflows/`:
+Los workflows principales en `.github/workflows/` son:
 
-- `ci.yml`: corre build, typecheck y tests en cada push y pull request a `main`.
-- `npm-release.yml`: publica `zenipay` y `zenipay-react` en npm cuando se
-  publica un release de GitHub o se ejecuta a mano.
+- `ci.yml`: verifica lint, build, typecheck, tests y cobertura en cada push y
+  pull request a `main`.
+- `npm-release.yml`: valida y publica `zenipay` y `zenipay-react` en npm cuando
+  se publica un release de GitHub o se ejecuta a mano.
 
 ### Publicar una versión
 
 1. Elegí la versión semver (ej. `0.1.0`).
 2. Creá un release en GitHub con el tag `v0.1.0`.
 3. Al publicarlo, el workflow:
-   - instala con `--frozen-lockfile`;
-   - corre build, typecheck y tests;
+   - ejecuta primero `verify.yml` completo (lint, matriz Node 20/22,
+     build, typecheck, tests y cobertura);
+   - si eso pasa, instala con `--frozen-lockfile` y vuelve a correr build,
+     typecheck y tests en el job de publicación;
    - valida el semver y que la versión no exista en npm;
-   - aplica la versión a ambos `package.json`;
+   - aplica la versión a ambos `package.json` y verifica que coincida;
+   - comprueba que `NPM_TOKEN` exista y que npm lo acepte;
    - publica primero `zenipay` y después `zenipay-react`;
    - verifica con `npm view` que ambas versiones estén disponibles.
 
-Si el build o los tests fallan, no se publica nada. Si `zenipay` se publica pero
-`zenipay-react` falla, el workflow marca la versión de `zenipay` como deprecada
-para avisar que el release quedó incompleto.
+El job de publicación depende de `verify`: si falla lint, cualquier versión de
+la matriz, build, typecheck o tests, npm no recibe nada. Si `zenipay` se publica
+pero `zenipay-react` falla, el workflow marca la versión de `zenipay` como
+deprecada para avisar que el release quedó incompleto.
 
 El secreto `NPM_TOKEN` debe existir en el repo (Settings → Secrets and variables
 → Actions) con permiso de publicación. El workflow usa provenance de npm
-(`id-token: write`), así que el repo debe ser público.
+(`id-token: write`), y npm exige que el repositorio sea público para generarla.
+Mientras el repo siga privado, el publish real se frena con un error explícito;
+`dry_run=true` sí funciona porque no publica.
 
-Para probar sin publicar, ejecutá el workflow a mano con `dry_run=true`: corre
-build, typecheck y tests, pero omite el publish.
+El publish usa el environment `npm-publish`. Podés agregarle revisores
+requeridos en Settings → Environments para que un release espere aprobación
+humana además del OK de los tests.
+
+Para probar sin publicar, ejecutá el workflow a mano: `dry_run` viene activado
+por defecto, corre la verificación completa y los pasos previos, pero omite el
+publish. Para publicar desde la ejecución manual hay que desmarcarlo.
 
 ## Estado
 

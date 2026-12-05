@@ -8,7 +8,8 @@
     "build": "dotenv -e .env.test -- next build",
     "start": "dotenv -e .env.test -- next start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage --coverage.reporter=text --coverage.reporter=lcov"
   },
   "dependencies": {
     "next": "^14.2.21",

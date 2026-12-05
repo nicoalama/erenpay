@@ -1,0 +1,25 @@
+name: Dependency Review
+
+# En repos privados Dependency Review requiere GitHub Code Security (antes GHAS).
+# El plan Free no lo incluye. El job queda inactivo hasta que el repo sea
+# público o se active la licencia y se defina la variable GHAS_ENABLED=true.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  dependency-review:
+    name: Revisar dependencias del PR
+    if: ${{ !github.event.repository.private || vars.GHAS_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
