@@ -1,0 +1,41 @@
+name: Cerrar PRs externos
+
+# El repo es público para poder auditarse, pero solo el mantenedor puede
+# proponer cambios. Este workflow cierra los PRs de personas sin permiso de
+# escritura. No hace checkout del código del PR, así que no ejecuta nada suyo.
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  close:
+    name: Cerrar PR sin permiso
+    if: >-
+      github.event.pull_request.author_association != 'OWNER' &&
+      github.event.pull_request.author_association != 'MEMBER' &&
+      github.event.pull_request.author_association != 'COLLABORATOR'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Comentar y cerrar
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const number = context.payload.pull_request.number;
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: number,
+              body: "Gracias por el aporte. Este repositorio es público para auditoría, pero no acepta pull requests de personas externas. Si encontraste un problema de seguridad, reportalo de forma privada.",
+            });
+            await github.rest.pulls.update({
+              owner,
+              repo,
+              pull_number: number,
+              state: "closed",
+            });
