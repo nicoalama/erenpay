@@ -1,5 +1,8 @@
 # ZeniPay
 
+[![CI](https://github.com/nicoalama/zenipay/actions/workflows/ci.yml/badge.svg)](https://github.com/nicoalama/zenipay/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Motor de cobros cripto **non-custodial** y embebible para apps React/Next.js.
 La app host define el monto y ZeniPay ejecuta la transferencia sin custodia ni
 servidor central. La configuración se lee de **variables de entorno**: no hay
@@ -240,15 +243,12 @@ pull request a `main`:
 - cobertura con Vitest y umbrales en `zenipay` y `zenipay-react`;
 - `pnpm audit --prod --audit-level high` como aviso, no como bloqueo.
 
-La cobertura queda como artifact de Actions. En GitHub Free, los repos privados
-consumen el compute incluido: USD 12/mes (≈2.000 minutos Linux) y 500 MB de
-artifacts. Los repos públicos no consumen minutos. La matriz agrega un job por
-versión de Node, así que cada push cuesta más minutos que un CI de un solo job.
+La cobertura queda como artifact de Actions. Como el repositorio es público,
+Actions no consume minutos del plan y los artifacts usan el límite gratuito.
 
-`codeql.yml` y `dependency-review.yml` quedan preparados pero inactivos en este
-repo privado con plan Free: CodeQL y Dependency Review requieren GitHub Code
-Security (antes GHAS). Se activan solos si el repo pasa a público, o si se
-contrata la licencia y se define la variable `GHAS_ENABLED=true`.
+`codeql.yml` analiza el código en cada push a `main`, en cada pull request y una
+vez por semana. `dependency-review.yml` revisa las dependencias nuevas de cada
+pull request. Ambos están activos porque el repositorio es público.
 
 ## Publicación
 
@@ -280,10 +280,10 @@ pero `zenipay-react` falla, el workflow marca la versión de `zenipay` como
 deprecada para avisar que el release quedó incompleto.
 
 El secreto `NPM_TOKEN` debe existir en el repo (Settings → Secrets and variables
-→ Actions) con permiso de publicación. El workflow usa provenance de npm
-(`id-token: write`), y npm exige que el repositorio sea público para generarla.
-Mientras el repo siga privado, el publish real se frena con un error explícito;
-`dry_run=true` sí funciona porque no publica.
+→ Actions) con permiso de publicación (`Read and write (publish and stage)`)
+para `zenipay` y `zenipay-react`. El workflow publica con provenance de npm
+(`id-token: write`): cada versión queda vinculada al repositorio público, al
+commit y al run de Actions que la construyó.
 
 El publish usa el environment `npm-publish`. Podés agregarle revisores
 requeridos en Settings → Environments para que un release espere aprobación
@@ -292,6 +292,17 @@ humana además del OK de los tests.
 Para probar sin publicar, ejecutá el workflow a mano: `dry_run` viene activado
 por defecto, corre la verificación completa y los pasos previos, pero omite el
 publish. Para publicar desde la ejecución manual hay que desmarcarlo.
+
+## Contribuciones
+
+El repositorio es público para leer y auditar. La creación de issues y pull
+requests está restringida a colaboradores con permiso de escritura; el público
+puede leer lo existente, pero no abrir issues ni pull requests. No se aceptan
+contribuciones externas por ahora.
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).
 
 ## Estado
 
