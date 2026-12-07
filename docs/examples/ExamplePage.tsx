@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { ZeniPay, ZeniWallet } from "zenipay";
-import { createZeniPay } from "zenipay";
-import { ZeniCheckout, ZeniEnvironmentBadge, ZeniQRHost } from "zenipay-react";
+import type { ZeniPay, ZeniWallet } from "@zenipay/core";
+import { createZeniPay } from "@zenipay/core";
+import { ZeniCheckout, ZeniEnvironmentBadge, ZeniQRHost } from "@zenipay/react";
 
 declare global {
   interface Window {
@@ -46,7 +46,7 @@ function createInjectedWallet(provider: NonNullable<Window["ethereum"]>): ZeniWa
  * Requiere:
  * - Las variables de `docs/examples/.env.example`.
  * - El bloque `env` de `next.config.mjs` que inlina las `ZENIPAY_*`.
- * - `transpilePackages: ["zenipay", "zenipay-react"]` en el monorepo.
+ * - `transpilePackages: ["@zenipay/core", "@zenipay/react"]` en el monorepo.
  */
 export default function ExamplePage() {
   const [zeni] = useState<ZeniPay | null>(() => {

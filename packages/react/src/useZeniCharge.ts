@@ -3,7 +3,7 @@ import {
   ConfigError,
   ZeniError,
   mapWalletError,
-} from "zenipay";
+} from "@zenipay/core";
 import type {
   ChargeOptions,
   ChargeParams,
@@ -14,7 +14,7 @@ import type {
   ZeniPay,
   ZeniRetryOptions,
   ZeniWallet,
-} from "zenipay";
+} from "@zenipay/core";
 
 export interface UseZeniChargeOptions {
   readonly wallet?: ZeniWallet;

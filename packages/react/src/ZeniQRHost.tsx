@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import type { ZeniChainKey, ZeniPay, ZeniTokenInfo } from "zenipay";
+import type { ZeniChainKey, ZeniPay, ZeniTokenInfo } from "@zenipay/core";
 import { useZeniPaymentRequest } from "./useZeniPaymentRequest";
 import { ZeniEnvironmentBadge } from "./ZeniEnvironmentBadge";
 

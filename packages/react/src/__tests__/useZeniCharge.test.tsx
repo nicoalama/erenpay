@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ConfigError, UserRejectionError } from "zenipay";
-import type { ChargeOptions, ChargeParams, ChargeResult, ZeniPay, ZeniWallet } from "zenipay";
+import { ConfigError, UserRejectionError } from "@zenipay/core";
+import type { ChargeOptions, ChargeParams, ChargeResult, ZeniPay, ZeniWallet } from "@zenipay/core";
 import { useZeniCharge } from "../useZeniCharge";
 
 const HASH = `0x${"c".repeat(64)}` as const;

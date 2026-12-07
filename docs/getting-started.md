@@ -27,17 +27,17 @@ reinicio del proceso.
 Dentro de este monorepo usá los paquetes locales:
 
 ```bash
-pnpm add zenipay@workspace:* zenipay-react@workspace:*
+pnpm add @zenipay/core@workspace:* @zenipay/react@workspace:*
 ```
 
 Cuando los paquetes estén publicados en npm:
 
 ```bash
-npm install zenipay zenipay-react
+npm install @zenipay/core @zenipay/react
 ```
 
-`zenipay` contiene el core (configuración, cobro, QR y verificación).
-`zenipay-react` contiene los hooks y componentes (`useZeniCharge`,
+`@zenipay/core` contiene el core (configuración, cobro, QR y verificación).
+`@zenipay/react` contiene los hooks y componentes (`useZeniCharge`,
 `<ZeniCheckout />`, `<ZeniQRHost />` y el badge de ambiente).
 
 ---
@@ -92,7 +92,7 @@ const zeniEnv = Object.fromEntries(
 const nextConfig = {
   reactStrictMode: true,
   // Los paquetes del monorepo se compilan junto con la app.
-  transpilePackages: ["zenipay", "zenipay-react"],
+  transpilePackages: ["@zenipay/core", "@zenipay/react"],
   // Inlina las ZENIPAY_* en el bundle del cliente en tiempo de build.
   env: zeniEnv,
 };
@@ -103,7 +103,8 @@ export default nextConfig;
 Con esto, las variables quedan **horneadas en el build**. Si cambiás una, hacé
 un nuevo deploy; no alcanza con reiniciar el navegador.
 
-Para un playground local podés cargar un archivo concreto con `dotenv-cli`:
+Para cargar un archivo de entorno concreto en desarrollo podés usar
+`dotenv-cli`:
 
 ```json
 {
@@ -122,7 +123,7 @@ Creá un módulo que inicialice el SDK una sola vez:
 
 ```ts
 // lib/zeni.ts
-import { createZeniPay } from "zenipay";
+import { createZeniPay } from "@zenipay/core";
 
 let cached: ReturnType<typeof createZeniPay> | null = null;
 
@@ -171,7 +172,7 @@ proveedor inyectado (MetaMask u otro EIP-1193):
 
 ```tsx
 // components/InjectedWallet.ts
-import type { ZeniWallet } from "zenipay";
+import type { ZeniWallet } from "@zenipay/core";
 
 type EthereumProvider = {
   request(args: { method: string; params?: unknown[] }): Promise<unknown>;
@@ -209,7 +210,7 @@ Y el checkout:
 "use client";
 
 import { useMemo, useState } from "react";
-import { ZeniCheckout } from "zenipay-react";
+import { ZeniCheckout } from "@zenipay/react";
 import { getZeni } from "@/lib/zeni";
 import { createInjectedWallet } from "@/components/InjectedWallet";
 
@@ -265,7 +266,7 @@ app esté abierta en el dispositivo del pagador. También ofrece un botón para
 copiar el código.
 
 ```tsx
-import { ZeniQRHost } from "zenipay-react";
+import { ZeniQRHost } from "@zenipay/react";
 
 <ZeniQRHost
   zeni={zeni}
@@ -314,7 +315,7 @@ En tu backend, después de recibir el hash, llamá a `verifyPayment()`:
 
 ```ts
 // app/api/verify/route.ts (server-side)
-import { createZeniPay, InMemoryVerificationStore } from "zenipay";
+import { createZeniPay, InMemoryVerificationStore } from "@zenipay/core";
 
 const zeni = createZeniPay();
 const store = new InMemoryVerificationStore(); // solo demo
@@ -426,8 +427,6 @@ caliente.
   copiable con checkout, wallet inyectada y QR.
 - [`docs/examples/.env.example`](./examples/.env.example): variables mínimas
   para dev/testnet.
-- [`apps/playground`](../../apps/playground): playground Next.js con wallet
-  simulada, QR y verificación mock (Fase 4, issue #19).
 
 ---
 

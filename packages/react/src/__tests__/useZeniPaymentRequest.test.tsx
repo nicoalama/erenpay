@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ConfigError, InvalidAmountError } from "zenipay";
-import type { PaymentRequestParams, ZeniPay, ZeniPaymentRequest } from "zenipay";
+import { ConfigError, InvalidAmountError } from "@zenipay/core";
+import type { PaymentRequestParams, ZeniPay, ZeniPaymentRequest } from "@zenipay/core";
 import { useZeniPaymentRequest } from "../useZeniPaymentRequest";
 
 const WALLET = "0x1111111111111111111111111111111111111111" as const;
