@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { InvalidAmountError } from "zenipay";
-import type { PaymentRequestParams, ZeniPay, ZeniPaymentRequest } from "zenipay";
+import { InvalidAmountError } from "@zenipay/core";
+import type { PaymentRequestParams, ZeniPay, ZeniPaymentRequest } from "@zenipay/core";
 import { ZeniQRHost } from "../ZeniQRHost";
 
 const WALLET = "0x1111111111111111111111111111111111111111" as const;

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { UserRejectionError } from "zenipay";
-import type { ChargeParams, ChargeResult, ZeniPay, ZeniWallet } from "zenipay";
+import { UserRejectionError } from "@zenipay/core";
+import type { ChargeParams, ChargeResult, ZeniPay, ZeniWallet } from "@zenipay/core";
 import { ZeniCheckout } from "../ZeniCheckout";
 
 const HASH = `0x${"d".repeat(64)}` as const;

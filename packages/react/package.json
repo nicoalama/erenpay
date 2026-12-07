@@ -1,5 +1,5 @@
 {
-  "name": "zenipay-react",
+  "name": "@zenipay/react",
   "version": "0.0.0",
   "description": "Hooks y componentes React para ZeniPay",
   "license": "MIT",
@@ -35,7 +35,7 @@
   },
   "dependencies": {
     "qrcode.react": "^4.2.0",
-    "zenipay": "workspace:*"
+    "@zenipay/core": "workspace:*"
   },
   "peerDependencies": {
     "react": ">=18",

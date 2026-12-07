@@ -9,7 +9,7 @@ import type {
   ZeniRetryOptions,
   ZeniTokenInfo,
   ZeniWallet,
-} from "zenipay";
+} from "@zenipay/core";
 import { useZeniCharge } from "./useZeniCharge";
 import { ZeniEnvironmentBadge } from "./ZeniEnvironmentBadge";
 

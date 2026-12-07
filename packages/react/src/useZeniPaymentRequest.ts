@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
-import { ConfigError, ZeniError } from "zenipay";
-import type { PaymentRequestParams, ZeniPay, ZeniPaymentRequest } from "zenipay";
+import { ConfigError, ZeniError } from "@zenipay/core";
+import type { PaymentRequestParams, ZeniPay, ZeniPaymentRequest } from "@zenipay/core";
 
 export type ZeniPaymentRequestStatus = "INITIALIZING" | "READY" | "ERROR";
 

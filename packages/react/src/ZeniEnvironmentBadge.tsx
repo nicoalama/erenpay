@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { ZeniEnvironment } from "zenipay";
+import type { ZeniEnvironment } from "@zenipay/core";
 
 export interface ZeniEnvironmentBadgeLabels {
   readonly dev: string;

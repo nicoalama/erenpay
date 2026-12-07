@@ -85,7 +85,5 @@ jobs:
           path: |
             packages/*/coverage/lcov.info
             packages/*/coverage/coverage-final.json
-            apps/*/coverage/lcov.info
-            apps/*/coverage/coverage-final.json
           if-no-files-found: warn
           retention-days: 7

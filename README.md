@@ -14,7 +14,6 @@ administración en caliente ni base de datos.
 packages/core    SDK core: ZeniConfig, getConfig(), createZeniPay(), charge()
 packages/react   Hooks y componentes React
 docs/            Guía de integración y ejemplos
-apps/playground  Playground Next.js
 ```
 
 ## Requisitos
@@ -24,8 +23,17 @@ apps/playground  Playground Next.js
 
 ## Instalación
 
+Para trabajar en este monorepo:
+
 ```bash
 pnpm install
+```
+
+Como consumidor, desde npm:
+
+```bash
+npm install @zenipay/core
+npm install @zenipay/react   # opcional: hooks y componentes React
 ```
 
 ## Uso
@@ -37,7 +45,7 @@ ZENIPAY_BASE_WALLET=0xTuWalletReceptora
 ```
 
 ```ts
-import { createZeniPay } from "zenipay";
+import { createZeniPay } from "@zenipay/core";
 
 const zeni = createZeniPay();
 console.log(zeni.environment); // "dev" | "testnet" | "prod"
@@ -61,7 +69,7 @@ Si falta una variable crítica, `createZeniPay()` lanza `ConfigNotFoundError` o
 custodia fondos: la transferencia va directo a la wallet configurada.
 
 ```ts
-import { createZeniPay, ChainMismatchError, InsufficientFundsError } from "zenipay";
+import { createZeniPay, ChainMismatchError, InsufficientFundsError } from "@zenipay/core";
 
 const zeni = createZeniPay();
 
@@ -136,7 +144,7 @@ console.log(pedido.uri);
 ```
 
 ```tsx
-import { ZeniQRHost } from "zenipay-react";
+import { ZeniQRHost } from "@zenipay/react";
 
 <ZeniQRHost zeni={zeni} amount="49.00" currency="ETH" network="base" />;
 ```
@@ -184,7 +192,7 @@ if (verificacion.status === "VALID") {
 ## React
 
 ```tsx
-import { ZeniCheckout } from "zenipay-react";
+import { ZeniCheckout } from "@zenipay/react";
 
 <ZeniCheckout
   zeni={zeni}
@@ -240,7 +248,7 @@ pull request a `main`:
 
 - lint con ESLint;
 - build, typecheck y tests en Node 20 y 22 (matriz);
-- cobertura con Vitest y umbrales en `zenipay` y `zenipay-react`;
+- cobertura con Vitest y umbrales en `@zenipay/core` y `@zenipay/react`;
 - `pnpm audit --prod --audit-level high` como aviso, no como bloqueo.
 
 La cobertura queda como artifact de Actions. Como el repositorio es público,
@@ -256,7 +264,7 @@ Los workflows principales en `.github/workflows/` son:
 
 - `ci.yml`: verifica lint, build, typecheck, tests y cobertura en cada push y
   pull request a `main`.
-- `npm-release.yml`: valida y publica `zenipay` y `zenipay-react` en npm cuando
+- `npm-release.yml`: valida y publica `@zenipay/core` y `@zenipay/react` en npm cuando
   se publica un release de GitHub o se ejecuta a mano.
 
 ### Publicar una versión
@@ -271,17 +279,17 @@ Los workflows principales en `.github/workflows/` son:
    - valida el semver y que la versión no exista en npm;
    - aplica la versión a ambos `package.json` y verifica que coincida;
    - comprueba que `NPM_TOKEN` exista y que npm lo acepte;
-   - publica primero `zenipay` y después `zenipay-react`;
+   - publica primero `@zenipay/core` y después `@zenipay/react`;
    - verifica con `npm view` que ambas versiones estén disponibles.
 
 El job de publicación depende de `verify`: si falla lint, cualquier versión de
-la matriz, build, typecheck o tests, npm no recibe nada. Si `zenipay` se publica
-pero `zenipay-react` falla, el workflow marca la versión de `zenipay` como
+la matriz, build, typecheck o tests, npm no recibe nada. Si `@zenipay/core` se publica
+pero `@zenipay/react` falla, el workflow marca la versión de `@zenipay/core` como
 deprecada para avisar que el release quedó incompleto.
 
 El secreto `NPM_TOKEN` debe existir en el repo (Settings → Secrets and variables
 → Actions) con permiso de publicación (`Read and write (publish and stage)`)
-para `zenipay` y `zenipay-react`. El workflow publica con provenance de npm
+para `@zenipay/core` y `@zenipay/react`. El workflow publica con provenance de npm
 (`id-token: write`): cada versión queda vinculada al repositorio público, al
 commit y al run de Actions que la construyó.
 
@@ -312,7 +320,7 @@ Fase 1 (configuración y entornos) y Fase 2 (motor de cobro) implementadas:
 - preflight de red y saldo, con `checkPaymentReadiness()` y `suggestChainSwitch()`;
 - idempotencia por `referenceId` con estados `PROCESSING`, `COMPLETED` y `FAILED`;
 - errores tipados y backoff exponencial para lecturas;
-- `useZeniCharge()` y `<ZeniCheckout />` en `zenipay-react`;
+- `useZeniCharge()` y `<ZeniCheckout />` en `@zenipay/react`;
 - QR Host con `generatePaymentRequest()`, `useZeniPaymentRequest()` y
   `<ZeniQRHost />`, sin wallet conectada;
 - badge de ambiente obligatorio en checkout y QR, integrado a `useZeniCharge`;
@@ -320,7 +328,6 @@ Fase 1 (configuración y entornos) y Fase 2 (motor de cobro) implementadas:
   `FAILED`, `INVALID` y `DUPLICATE_REF`, con idempotencia por `referenceId` y
   por hash;
 - guía de integración paso a paso, con ejemplo de checkout, QR y verificación;
-- playground Next.js con wallet simulada, verificación mock e idempotencia;
 - builds tree-shakable con tsup, tests de configuración/cobro y CI/CD para
   publicar en npm con validación de build y tests.
 
