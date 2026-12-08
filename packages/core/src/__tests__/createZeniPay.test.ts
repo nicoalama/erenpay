@@ -57,7 +57,7 @@ afterEach(() => {
 describe("createZeniPay", () => {
   it("inicializa solo con Env Vars y expone la configuración validada", () => {
     setEnv({
-      ZENIPAY_ENV: "dev",
+      ZENIPAY_ENV: "testnet",
       ZENIPAY_BASE_ENABLED: "true",
       ZENIPAY_BASE_WALLET: WALLET,
       ZENIPAY_BASE_RPC_URL: "https://rpc.example.com",
@@ -67,7 +67,7 @@ describe("createZeniPay", () => {
     const warn = vi.fn();
     const zeni = createZeniPay({ logger: { warn } });
 
-    expect(zeni.environment).toBe("dev");
+    expect(zeni.environment).toBe("testnet");
     expect(zeni.isTestnet).toBe(true);
     expect(zeni.safeMode).toBe(false);
     expect(zeni.config.chains.base?.rpcUrl).toBe("https://rpc.example.com");
@@ -92,7 +92,7 @@ describe("createZeniPay", () => {
   });
 
   it("no arranca si falta una variable crítica", () => {
-    setEnv({ ZENIPAY_ENV: "dev", ZENIPAY_BASE_ENABLED: "true" });
+    setEnv({ ZENIPAY_ENV: "testnet", ZENIPAY_BASE_ENABLED: "true" });
 
     expect(() => createZeniPay({ logger: { warn: vi.fn() } })).toThrowError(
       ConfigNotFoundError,
@@ -101,7 +101,7 @@ describe("createZeniPay", () => {
 
   it("lanza al pedir una red no habilitada", () => {
     setEnv({
-      ZENIPAY_ENV: "dev",
+      ZENIPAY_ENV: "testnet",
       ZENIPAY_BASE_ENABLED: "true",
       ZENIPAY_BASE_WALLET: WALLET,
     });
@@ -112,7 +112,7 @@ describe("createZeniPay", () => {
 
   it("reutiliza la configuración cacheada entre inicializaciones", () => {
     setEnv({
-      ZENIPAY_ENV: "dev",
+      ZENIPAY_ENV: "testnet",
       ZENIPAY_BASE_ENABLED: "true",
       ZENIPAY_BASE_WALLET: WALLET,
     });
@@ -126,13 +126,13 @@ describe("createZeniPay", () => {
     const second = createZeniPay({ logger: { warn: vi.fn() } });
 
     expect(getConfig()).toBe(first.getConfig());
-    expect(second.environment).toBe("dev");
+    expect(second.environment).toBe("testnet");
     expect(second.getChain("base").chainId).toBe(84532);
   });
 
   it("charge() envía una transferencia nativa y devuelve el resultado", async () => {
     setEnv({
-      ZENIPAY_ENV: "dev",
+      ZENIPAY_ENV: "testnet",
       ZENIPAY_BASE_ENABLED: "true",
       ZENIPAY_BASE_WALLET: WALLET,
     });
@@ -165,7 +165,7 @@ describe("createZeniPay", () => {
 
   it("checkPaymentReadiness() reporta red incorrecta y saldo insuficiente", async () => {
     setEnv({
-      ZENIPAY_ENV: "dev",
+      ZENIPAY_ENV: "testnet",
       ZENIPAY_BASE_ENABLED: "true",
       ZENIPAY_BASE_WALLET: WALLET,
     });
@@ -194,7 +194,7 @@ describe("createZeniPay", () => {
 
   it("charge() bloquea red incorrecta y saldo insuficiente antes de firmar", async () => {
     setEnv({
-      ZENIPAY_ENV: "dev",
+      ZENIPAY_ENV: "testnet",
       ZENIPAY_BASE_ENABLED: "true",
       ZENIPAY_BASE_WALLET: WALLET,
     });
@@ -221,7 +221,7 @@ describe("createZeniPay", () => {
 
   it("generatePaymentRequest() crea el pedido QR sin wallet", () => {
     setEnv({
-      ZENIPAY_ENV: "dev",
+      ZENIPAY_ENV: "testnet",
       ZENIPAY_BASE_ENABLED: "true",
       ZENIPAY_BASE_WALLET: WALLET,
     });
@@ -239,7 +239,7 @@ describe("createZeniPay", () => {
 
   it("verifyPayment() valida contra la cadena y comparte idempotencia", async () => {
     setEnv({
-      ZENIPAY_ENV: "dev",
+      ZENIPAY_ENV: "testnet",
       ZENIPAY_BASE_ENABLED: "true",
       ZENIPAY_BASE_WALLET: WALLET,
     });
@@ -275,7 +275,7 @@ describe("createZeniPay", () => {
 
   it("suggestChainSwitch() devuelve los datos de la red configurada", () => {
     setEnv({
-      ZENIPAY_ENV: "dev",
+      ZENIPAY_ENV: "testnet",
       ZENIPAY_BASE_ENABLED: "true",
       ZENIPAY_BASE_WALLET: WALLET,
       ZENIPAY_BASE_RPC_URL: "https://rpc.example.com",

@@ -45,7 +45,7 @@ const HASH = `0x${"b".repeat(64)}` as const;
 
 function makeConfig(overrides: Record<string, string> = {}): ZeniConfig {
   return resolveConfigFromEnv({
-    ZENIPAY_ENV: "dev",
+    ZENIPAY_ENV: "testnet",
     ZENIPAY_BASE_ENABLED: "true",
     ZENIPAY_BASE_WALLET: WALLET,
     ZENIPAY_BASE_RPC_URL: "https://rpc.example.com",

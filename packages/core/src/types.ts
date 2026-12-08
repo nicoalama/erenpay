@@ -1,4 +1,4 @@
-export type ZeniEnvironment = "dev" | "testnet" | "prod";
+export type ZeniEnvironment = "testnet" | "prod";
 
 export type ZeniChainKey = "ethereum" | "base" | "polygon";
 
@@ -21,7 +21,7 @@ export interface ZeniChainConfig {
 
 export interface ZeniConfig {
   readonly environment: ZeniEnvironment;
-  /** true para dev y testnet; false solo en prod. */
+  /** true solo en testnet; false en prod. */
   readonly isTestnet: boolean;
   /** Solo contiene las redes habilitadas; una red deshabilitada no expone wallet. */
   readonly chains: Readonly<Partial<Record<ZeniChainKey, ZeniChainConfig>>>;

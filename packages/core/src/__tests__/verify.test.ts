@@ -35,7 +35,7 @@ const USDC: ZeniTokenInfo = { address: TOKEN, decimals: 6 };
 
 function makeConfig(): ZeniConfig {
   return resolveConfigFromEnv({
-    ZENIPAY_ENV: "dev",
+    ZENIPAY_ENV: "testnet",
     ZENIPAY_BASE_ENABLED: "true",
     ZENIPAY_BASE_WALLET: WALLET,
     ZENIPAY_BASE_RPC_URL: "https://rpc.example.com",

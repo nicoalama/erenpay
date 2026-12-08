@@ -102,12 +102,12 @@ function parseEnvironment(env: EnvSource): ZeniEnvironment {
   const raw = requireVar(
     env,
     "ZENIPAY_ENV",
-    'Valores válidos: "dev", "testnet" o "prod".',
+    'Valores válidos: "testnet" o "prod".',
   );
   const result = zEnvironmentSchema.safeParse(raw.toLowerCase());
   if (!result.success) {
     throw new ConfigInvalidError(
-      `Valor inválido para ZENIPAY_ENV: "${raw}". Usá "dev", "testnet" o "prod".`,
+      `Valor inválido para ZENIPAY_ENV: "${raw}". Usá "testnet" o "prod".`,
       { variable: "ZENIPAY_ENV" },
     );
   }
@@ -134,7 +134,7 @@ function freezeConfig(config: ZeniConfig): ZeniConfig {
  */
 export function resolveConfigFromEnv(env: EnvSource): ResolvedConfig {
   const environment = parseEnvironment(env);
-  const isTestnet = environment !== "prod";
+  const isTestnet = environment === "testnet";
 
   const chains: Partial<Record<ZeniChainKey, ZeniChainConfig>> = {};
   const warnings: ZeniWarning[] = [];

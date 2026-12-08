@@ -12,7 +12,7 @@ const OTHER_WALLET = "0x2222222222222222222222222222222222222222";
 
 function baseEnv(overrides: Record<string, string | undefined> = {}) {
   return {
-    ZENIPAY_ENV: "dev",
+    ZENIPAY_ENV: "testnet",
     ZENIPAY_BASE_ENABLED: "true",
     ZENIPAY_BASE_WALLET: WALLET,
     ...overrides,
@@ -24,10 +24,10 @@ beforeEach(() => {
 });
 
 describe("resolveConfigFromEnv: entorno", () => {
-  it("resuelve dev con las redes de testnet", () => {
+  it("resuelve testnet con las redes de testnet", () => {
     const { config, warnings } = resolveConfigFromEnv(baseEnv());
 
-    expect(config.environment).toBe("dev");
+    expect(config.environment).toBe("testnet");
     expect(config.isTestnet).toBe(true);
     expect(config.enabledChains).toEqual(["base"]);
     expect(config.defaultChain).toBe("base");
@@ -67,7 +67,7 @@ describe("resolveConfigFromEnv: entorno", () => {
   });
 
   it("nunca usa mainnet cuando el entorno es dev", () => {
-    const { config } = resolveConfigFromEnv(baseEnv({ ZENIPAY_ENV: "dev" }));
+    const { config } = resolveConfigFromEnv(baseEnv({ ZENIPAY_ENV: "testnet" }));
     expect(config.chains.base?.chainId).not.toBe(8453);
   });
 
@@ -102,7 +102,7 @@ describe("resolveConfigFromEnv: variables obligatorias", () => {
 
   it("falla si no hay ninguna red habilitada", () => {
     try {
-      resolveConfigFromEnv({ ZENIPAY_ENV: "dev" });
+      resolveConfigFromEnv({ ZENIPAY_ENV: "testnet" });
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigNotFoundError);
       expect((error as ConfigNotFoundError).issues).toEqual([
@@ -115,7 +115,7 @@ describe("resolveConfigFromEnv: variables obligatorias", () => {
 
   it("falla si una red habilitada no tiene wallet", () => {
     try {
-      resolveConfigFromEnv({ ZENIPAY_ENV: "dev", ZENIPAY_BASE_ENABLED: "true" });
+      resolveConfigFromEnv({ ZENIPAY_ENV: "testnet", ZENIPAY_BASE_ENABLED: "true" });
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigNotFoundError);
       expect((error as ConfigNotFoundError).variable).toBe("ZENIPAY_BASE_WALLET");
@@ -220,14 +220,14 @@ describe("resolveConfigFromEnv: inmutabilidad", () => {
 describe("getConfig: caché y advertencias", () => {
   it("cachea la configuración hasta resetConfigCache()", () => {
     const first = getConfig({
-      env: baseEnv({ ZENIPAY_ENV: "dev" }),
+      env: baseEnv({ ZENIPAY_ENV: "testnet" }),
       force: true,
     });
-    expect(first.environment).toBe("dev");
+    expect(first.environment).toBe("testnet");
 
     const cached = getConfig({ env: baseEnv({ ZENIPAY_ENV: "prod" }) });
     expect(cached).toBe(first);
-    expect(cached.environment).toBe("dev");
+    expect(cached.environment).toBe("testnet");
 
     resetConfigCache();
 

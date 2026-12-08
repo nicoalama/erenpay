@@ -2,7 +2,7 @@ import { z } from "zod";
 import { CHAIN_KEYS } from "./chains";
 
 /** Entornos soportados por el SDK. */
-export const zEnvironmentSchema = z.enum(["dev", "testnet", "prod"]);
+export const zEnvironmentSchema = z.enum(["testnet", "prod"]);
 
 /** Red EVM habilitable por variables de entorno. */
 export const zChainKeySchema = z.enum(CHAIN_KEYS);

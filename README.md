@@ -39,7 +39,7 @@ npm install @zenipay/react   # opcional: hooks y componentes React
 ## Uso
 
 ```env
-ZENIPAY_ENV=dev
+ZENIPAY_ENV=testnet
 ZENIPAY_BASE_ENABLED=true
 ZENIPAY_BASE_WALLET=0xTuWalletReceptora
 ```
@@ -48,7 +48,7 @@ ZENIPAY_BASE_WALLET=0xTuWalletReceptora
 import { createZeniPay } from "@zenipay/core";
 
 const zeni = createZeniPay();
-console.log(zeni.environment); // "dev" | "testnet" | "prod"
+console.log(zeni.environment); // "testnet" | "prod"
 console.log(zeni.config.chains.base?.chainId); // 84532 en dev, 8453 en prod
 ```
 
@@ -211,7 +211,7 @@ import { ZeniCheckout } from "@zenipay/react";
 inicialización o la conexión de wallet pendiente.
 
 `<ZeniCheckout />` y `<ZeniQRHost />` muestran `<ZeniEnvironmentBadge />` antes
-del título: en `dev` y `testnet` aparece un aviso con ícono de advertencia; en
+del título: en `testnet` aparece un aviso con ícono de advertencia; en
 `prod` queda una indicación neutra. El badge usa el entorno validado por el SDK,
 no lee variables por su cuenta.
 
@@ -219,7 +219,7 @@ no lee variables por su cuenta.
 
 | Variable | Requerida | Descripción |
 | --- | --- | --- |
-| `ZENIPAY_ENV` | Sí | `dev`, `testnet` o `prod` |
+| `ZENIPAY_ENV` | Sí | `testnet` o `prod` |
 | `ZENIPAY_DEFAULT_CHAIN` | No | `ethereum`, `base` o `polygon`; debe estar habilitada |
 | `ZENIPAY_<RED>_ENABLED` | Para habilitar | `true` o `false` |
 | `ZENIPAY_<RED>_WALLET` | Si la red está habilitada | Wallet receptora (0x + 40 hex) |
@@ -228,7 +228,7 @@ no lee variables por su cuenta.
 
 `<RED>` es `ETHEREUM`, `BASE` o `POLYGON`. Ver `.env.example`.
 
-`dev` y `testnet` usan Sepolia, Base Sepolia y Polygon Amoy. `prod` usa
+`testnet` usa Sepolia, Base Sepolia y Polygon Amoy. `prod` usa
 Ethereum, Base y Polygon mainnet.
 
 ## Scripts
