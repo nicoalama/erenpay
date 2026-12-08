@@ -220,16 +220,22 @@ no lee variables por su cuenta.
 | Variable | Requerida | Descripción |
 | --- | --- | --- |
 | `ZENIPAY_ENV` | Sí | `testnet` o `prod` |
-| `ZENIPAY_DEFAULT_CHAIN` | No | `ethereum`, `base` o `polygon`; debe estar habilitada |
-| `ZENIPAY_<RED>_ENABLED` | Para habilitar | `true` o `false` |
-| `ZENIPAY_<RED>_WALLET` | Si la red está habilitada | Wallet receptora (0x + 40 hex) |
-| `ZENIPAY_<RED>_RPC_URL` | No | RPC propio; si falta se usa uno público |
-| `ZENIPAY_<RED>_CURRENCIES` | No | Lista separada por comas (ej. `USDC,ETH`) |
+| `ZENIPAY_DEFAULT_CHAIN` | No | Red EVM por defecto (`ethereum`, `base`, `polygon` o `bsc`); debe estar habilitada |
+| `ZENIPAY_<RED>_ENABLED` | Para habilitar | `true` o `false`; `createZeniPay()` exige al menos una red EVM habilitada |
+| `ZENIPAY_<RED>_WALLET` | Sí, si la red está habilitada (excepto Lightning) | Wallet receptora pública: EVM `0x…`, Solana base58, Tron `T…`, Bitcoin |
+| `ZENIPAY_<RED>_RPC_URL` | No | RPC propio; si falta se usa uno público (solo desarrollo). En Tron se llama `ZENIPAY_TRON_NODE_URL` y en Bitcoin `ZENIPAY_BITCOIN_EXPLORER_API_URL` |
+| `ZENIPAY_<RED>_CURRENCIES` | No | Lista separada por comas (ej. `USDC,ETH`); defaults por red si se omite |
 
-`<RED>` es `ETHEREUM`, `BASE` o `POLYGON`. Ver `.env.example`.
+`<RED>` EVM es `ETHEREUM`, `BASE`, `POLYGON` o `BSC`. Las familias no-EVM
+tienen su bloque: `ZENIPAY_SOLANA_*`, `ZENIPAY_TRON_*`,
+`ZENIPAY_BITCOIN_*` y `ZENIPAY_LIGHTNING_*` (Lightning sin `_WALLET`: cobra
+contra el executor del host, inyectado en código). Ver `.env.example` en
+`packages/core` y la guía `docs/multichain-enablement.md`. Los README de
+`packages/core` y `packages/react` son los que se publican en npm.
 
-`testnet` usa Sepolia, Base Sepolia y Polygon Amoy. `prod` usa
-Ethereum, Base y Polygon mainnet.
+`ZENIPAY_ENV` elige el entorno para **todas** las familias. `testnet` usa
+Sepolia, Base Sepolia, Polygon Amoy, BSC Chapel, Solana devnet, Tron Nile
+y Bitcoin testnet. Empezá siempre en testnet.
 
 ## Scripts
 
@@ -316,7 +322,8 @@ MIT. Ver [LICENSE](LICENSE).
 
 Fase 1 (configuración y entornos) y Fase 2 (motor de cobro) implementadas:
 
-- pagos nativos (ETH/POL) y ERC-20 (`transfer`), sin custodia;
+- pagos nativos y ERC-20/BEP-20 en EVM (Ethereum, Base, Polygon, BSC), sin custodia;
+- adaptadores por familia con subpaths tree-shakables: Solana (firma la wallet del usuario, método A), Tron, Bitcoin on-chain (QR BIP21) y Lightning (executor del host);
 - preflight de red y saldo, con `checkPaymentReadiness()` y `suggestChainSwitch()`;
 - idempotencia por `referenceId` con estados `PROCESSING`, `COMPLETED` y `FAILED`;
 - errores tipados y backoff exponencial para lecturas;
@@ -331,4 +338,4 @@ Fase 1 (configuración y entornos) y Fase 2 (motor de cobro) implementadas:
 - builds tree-shakable con tsup, tests de configuración/cobro y CI/CD para
   publicar en npm con validación de build y tests.
 
-Pendiente: adaptadores empaquetados de MetaMask y WalletConnect.
+Pendiente: adaptadores empaquetados de MetaMask y WalletConnect; suscripciones (v1.2.0, solo EVM/stablecoins) y webhooks (diseño en #32, seguimiento en #69), ninguno de los dos en 0.2.x.

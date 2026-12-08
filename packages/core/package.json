@@ -44,7 +44,8 @@
   },
   "files": [
     "dist",
-    ".env.example"
+    ".env.example",
+    "README.md"
   ],
   "sideEffects": false,
   "scripts": {
