@@ -1,6 +1,6 @@
-export type ZeniEnvironment = "dev" | "testnet" | "prod";
+export type ZeniEnvironment = "testnet" | "prod";
 
-export type ZeniChainKey = "ethereum" | "base" | "polygon";
+export type ZeniChainKey = "ethereum" | "base" | "polygon" | "bsc";
 
 /** Símbolo de la moneda (ej. "USDC", "ETH"). */
 export type ZeniCurrency = string;
@@ -21,7 +21,7 @@ export interface ZeniChainConfig {
 
 export interface ZeniConfig {
   readonly environment: ZeniEnvironment;
-  /** true para dev y testnet; false solo en prod. */
+  /** true solo en testnet; false en prod. */
   readonly isTestnet: boolean;
   /** Solo contiene las redes habilitadas; una red deshabilitada no expone wallet. */
   readonly chains: Readonly<Partial<Record<ZeniChainKey, ZeniChainConfig>>>;
@@ -56,6 +56,50 @@ export interface ZeniWallet {
   sendTransaction(transaction: ZeniTransactionRequest): Promise<`0x${string}`>;
   getBalance?(): Promise<bigint>;
   getTokenBalance?(token: `0x${string}`): Promise<bigint>;
+}
+
+/**
+ * Familia de cadena (#54). El registro declara una por red; cada familia
+ * tiene su adaptador y su propio contrato de wallet/executor.
+ */
+export type ChainFamily = "evm" | "solana" | "tron" | "bitcoin" | "lightning";
+
+/** Parámetros agnósticos a la familia para armar una transferencia. */
+export interface PrepareTransferParams {
+  readonly network: string;
+  readonly currency: string;
+  /** Monto ya convertido a unidades base (wei, micro-USDC, sats…). */
+  readonly amountBaseUnits: bigint;
+  /** Dirección receptora en el formato de la familia (0x…, base58…). */
+  readonly recipient: string;
+  /** Token en el formato de la familia (contrato ERC-20, mint SPL, asset…). */
+  readonly token?: string;
+}
+
+/** Resultado de verificar una transferencia en cualquier familia. */
+export interface AdapterVerification {
+  readonly status: "VALID" | "PENDING" | "INVALID" | "FAILED";
+  /** Identificador de la operación en esa red (hash, firma, txid, invoice…). */
+  readonly reference: string;
+  readonly amountBaseUnits?: bigint;
+}
+
+/**
+ * Contrato de adaptador por familia (#54). Lo implementa internamente cada
+ * familia (EVM hoy; Solana y Bitcoin/Lightning gated por #57/#58); el host
+ * solo aporta wallet/executor según la familia. El payload de ida es opaco a
+ * propósito: cada familia arma su tx con sus tipos (EVM tx request, tx de
+ * Solana, invoice/tx de Bitcoin) sin contaminar la API pública común.
+ */
+export interface ChainFamilyAdapter {
+  readonly family: ChainFamily;
+  prepareTransfer(params: PrepareTransferParams): Promise<unknown>;
+  verifyTransfer(params: {
+    readonly network: string;
+    readonly reference: string;
+    readonly expectedAmountBaseUnits: bigint;
+    readonly expectedRecipient: string;
+  }): Promise<AdapterVerification>;
 }
 
 export type ZeniChargeStatus =
@@ -133,7 +177,7 @@ export interface VerifyPaymentParams {
   readonly token?: ZeniTokenInfo;
   /** Si se provee, la transacción debe venir de esta dirección. */
   readonly expectedFrom?: `0x${string}`;
-  /** Confirmaciones mínimas requeridas. Por defecto, 1. */
+  /** Confirmaciones mínimas requeridas. Por defecto, las de la red (ver `defaultConfirmations`). */
   readonly minConfirmations?: number;
   /** Rechaza pagos más antiguos que este límite, en segundos. */
   readonly maxAgeSeconds?: number;

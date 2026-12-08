@@ -102,12 +102,12 @@ function parseEnvironment(env: EnvSource): ZeniEnvironment {
   const raw = requireVar(
     env,
     "ZENIPAY_ENV",
-    'Valores válidos: "dev", "testnet" o "prod".',
+    'Valores válidos: "testnet" o "prod".',
   );
   const result = zEnvironmentSchema.safeParse(raw.toLowerCase());
   if (!result.success) {
     throw new ConfigInvalidError(
-      `Valor inválido para ZENIPAY_ENV: "${raw}". Usá "dev", "testnet" o "prod".`,
+      `Valor inválido para ZENIPAY_ENV: "${raw}". Usá "testnet" o "prod".`,
       { variable: "ZENIPAY_ENV" },
     );
   }
@@ -134,7 +134,7 @@ function freezeConfig(config: ZeniConfig): ZeniConfig {
  */
 export function resolveConfigFromEnv(env: EnvSource): ResolvedConfig {
   const environment = parseEnvironment(env);
-  const isTestnet = environment !== "prod";
+  const isTestnet = environment === "testnet";
 
   const chains: Partial<Record<ZeniChainKey, ZeniChainConfig>> = {};
   const warnings: ZeniWarning[] = [];
@@ -202,9 +202,10 @@ export function resolveConfigFromEnv(env: EnvSource): ResolvedConfig {
   }
 
   if (enabledChains.length === 0) {
+    const prefixes = CHAIN_KEYS.map((key) => `${CHAIN_DEFINITIONS[key].envPrefix}_ENABLED`);
     throw new ConfigNotFoundError(
-      "No hay ninguna red habilitada. Definí al menos una con ZENIPAY_ETHEREUM_ENABLED, ZENIPAY_BASE_ENABLED o ZENIPAY_POLYGON_ENABLED en \"true\".",
-      { issues: ["ZENIPAY_ETHEREUM_ENABLED", "ZENIPAY_BASE_ENABLED", "ZENIPAY_POLYGON_ENABLED"] },
+      `No hay ninguna red habilitada. Definí al menos una con ${prefixes.join(", ")} en "true".`,
+      { issues: prefixes },
     );
   }
 
@@ -214,7 +215,7 @@ export function resolveConfigFromEnv(env: EnvSource): ResolvedConfig {
     defaultChain = enabledChains[0] as ZeniChainKey;
   } else if (!isChainKey(defaultChainRaw)) {
     throw new ConfigInvalidError(
-      `Valor inválido para ZENIPAY_DEFAULT_CHAIN: "${defaultChainRaw}". Valores válidos: ethereum, base, polygon.`,
+      `Valor inválido para ZENIPAY_DEFAULT_CHAIN: "${defaultChainRaw}". Valores válidos: ${CHAIN_KEYS.join(", ")}.`,
       { variable: "ZENIPAY_DEFAULT_CHAIN" },
     );
   } else if (!enabledChains.includes(defaultChainRaw)) {

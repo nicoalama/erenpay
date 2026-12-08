@@ -13,6 +13,7 @@ import type {
   ZeniTransactionRequest,
 } from "../types";
 import { ConfigNotFoundError } from "../config/errors";
+import { getKnownUsdc } from "../config/chains";
 import { formatAmount, parseAmount } from "./amount";
 import {
   ChainMismatchError,
@@ -64,6 +65,7 @@ export function resolveToken(
   chain: ZeniChainConfig,
   currency: string,
   token: ZeniTokenInfo | undefined,
+  fallbackToken?: ZeniTokenInfo,
 ): ZeniTokenInfo | undefined {
   const isNative = currency === chain.nativeCurrency;
 
@@ -85,6 +87,12 @@ export function resolveToken(
   }
 
   if (!isNative) {
+    if (fallbackToken !== undefined) {
+      return {
+        address: fallbackToken.address.toLowerCase() as `0x${string}`,
+        decimals: fallbackToken.decimals,
+      };
+    }
     throw new MissingTokenError(
       `La moneda "${currency}" requiere información del token ERC-20 (dirección y decimales).`,
     );
@@ -122,7 +130,12 @@ function prepareAmount(config: ZeniConfig, params: PaymentRequestParams): Prepar
     throw new UnsupportedCurrencyError(params.currency, chain.name, chain.currencies);
   }
 
-  const token = resolveToken(chain, params.currency, params.token);
+  const token = resolveToken(
+    chain,
+    params.currency,
+    params.token,
+    params.currency === "USDC" ? getKnownUsdc(chain.key, config.isTestnet) : undefined,
+  );
   const decimals = token?.decimals ?? 18;
   const amountBaseUnits = parseAmount(params.amount, decimals);
 

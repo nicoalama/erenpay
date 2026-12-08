@@ -8,7 +8,8 @@ export interface ZeniEnvironmentBadgeLabels {
 }
 
 export interface ZeniEnvironmentBadgeProps {
-  readonly environment: ZeniEnvironment;
+  /** `dev` se acepta por compatibilidad con hosts que aún lo pasan; el core solo emite testnet/prod. */
+  readonly environment: ZeniEnvironment | "dev";
   /** Si se omite, se deriva del entorno: dev y testnet son redes de prueba. */
   readonly isTestnet?: boolean;
   readonly labels?: Partial<ZeniEnvironmentBadgeLabels>;

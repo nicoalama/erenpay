@@ -35,7 +35,7 @@ const USDC: ZeniTokenInfo = { address: TOKEN, decimals: 6 };
 
 function makeConfig(): ZeniConfig {
   return resolveConfigFromEnv({
-    ZENIPAY_ENV: "dev",
+    ZENIPAY_ENV: "testnet",
     ZENIPAY_BASE_ENABLED: "true",
     ZENIPAY_BASE_WALLET: WALLET,
     ZENIPAY_BASE_RPC_URL: "https://rpc.example.com",
@@ -373,11 +373,59 @@ describe("verifyPayment", () => {
       verify(makeRpc(), baseParams({ currency: "DAI" })),
     ).rejects.toBeInstanceOf(UnsupportedCurrencyError);
 
+    // En Polygon Amoy no hay USDC verificado: el token sigue siendo obligatorio
+    // y la validación ocurre antes de tocar el RPC.
+    const polygonConfig = resolveConfigFromEnv({
+      ZENIPAY_ENV: "testnet",
+      ZENIPAY_POLYGON_ENABLED: "true",
+      ZENIPAY_POLYGON_WALLET: WALLET,
+      ZENIPAY_POLYGON_RPC_URL: "https://rpc.example.com",
+      ZENIPAY_POLYGON_CURRENCIES: "USDC,POL",
+    }).config;
+    const polygonRpc = makeRpc();
     await expect(
-      verify(makeRpc(), baseParams({ currency: "USDC" })),
+      verifyPayment(polygonConfig, baseParams({ network: "polygon", currency: "USDC" }), {
+        rpc: polygonRpc,
+        retry: { retries: 0 },
+      }),
     ).rejects.toBeInstanceOf(MissingTokenError);
+    expect(polygonRpc.request).not.toHaveBeenCalled();
 
     expect(rpc.request).not.toHaveBeenCalled();
+  });
+
+  it("Polygon Amoy: valida con el token explícito del host", async () => {
+    const config = resolveConfigFromEnv({
+      ZENIPAY_ENV: "testnet",
+      ZENIPAY_POLYGON_ENABLED: "true",
+      ZENIPAY_POLYGON_WALLET: WALLET,
+      ZENIPAY_POLYGON_RPC_URL: "https://rpc.example.com",
+      ZENIPAY_POLYGON_CURRENCIES: "USDC,POL",
+    }).config;
+    const result = await verifyPayment(
+      config,
+      baseParams({
+        network: "polygon",
+        currency: "USDC",
+        expectedAmount: "12.50",
+        referenceId: "pay_poly_amoy",
+        token: USDC,
+      }),
+      {
+        rpc: makeRpc({
+          chainId: hex(80002),
+          transaction: {
+            from: FROM,
+            to: TOKEN,
+            value: "0x0",
+            input: transferInput(WALLET, 12_500_000n),
+          },
+        }),
+        store: new InMemoryVerificationStore(),
+        retry: { retries: 0 },
+      },
+    );
+    expect(result.status).toBe("VALID");
   });
 
   it("propaga los errores de RPC como NetworkError", async () => {

@@ -47,13 +47,13 @@ npm install @zenipay/core @zenipay/react
 Creá un `.env.local` en la raíz de tu app Next.js:
 
 ```env
-# dev | testnet | prod
-ZENIPAY_ENV=dev
+# testnet | prod
+ZENIPAY_ENV=testnet
 
 # Red que se usa cuando el host no especifica otra.
 ZENIPAY_DEFAULT_CHAIN=base
 
-# Base Sepolia en dev/testnet; Base mainnet en prod.
+# Base Sepolia en testnet; Base mainnet en prod.
 ZENIPAY_BASE_ENABLED=true
 ZENIPAY_BASE_WALLET=0xTuWalletReceptoraDePrueba
 ZENIPAY_BASE_RPC_URL=https://sepolia.base.org
@@ -64,7 +64,7 @@ ZENIPAY_BASE_CURRENCIES=USDC,ETH
 
 | Variable | Obligatoria | Qué define |
 | --- | --- | --- |
-| `ZENIPAY_ENV` | Sí | `dev`, `testnet` o `prod`. Cambia las redes y activa el badge de prueba. |
+| `ZENIPAY_ENV` | Sí | `testnet` o `prod`. Cambia las redes y activa el badge de prueba. |
 | `ZENIPAY_DEFAULT_CHAIN` | No | Red usada si el checkout no recibe `network`. |
 | `ZENIPAY_<RED>_ENABLED` | Sí, por red | `true` para habilitar Ethereum, Base o Polygon. |
 | `ZENIPAY_<RED>_WALLET` | Sí, si la red está habilitada | Wallet que recibe los fondos. |
@@ -285,13 +285,24 @@ en el servidor con `verifyPayment()` (sección 7).
 
 ---
 
-## 6. Probar un cobro en dev/testnet
+## Gas: quién lo paga
+
+El pagador paga siempre el fee de red (gas) en la moneda nativa (ETH en Ethereum/Base, POL en
+Polygon). ZeniPay no patrocina transacciones: no hay paymaster ni modo relayer. `charge()` le
+pide a la wallet conectada que firme y envíe, y esa wallet cubre el fee. Es responsabilidad de
+la app que integra asegurarse de que la wallet del pagador tenga saldo nativo suficiente para el
+gas antes de pedirle que pague, y explicárselo al cliente. Esto no afecta la validación de monto
+exacto: el gas se paga aparte en moneda nativa, así que el monto en token llega exacto.
+
+---
+
+## 6. Probar un cobro en testnet
 
 1. Conseguí ETH de prueba en Base Sepolia (faucet de Base o Alchemy).
-2. Configurá `ZENIPAY_ENV=dev` y `ZENIPAY_BASE_ENABLED=true`.
+2. Configurá `ZENIPAY_ENV=testnet` y `ZENIPAY_BASE_ENABLED=true`.
 3. Arrancá la app con `pnpm dev` o `npm run dev`.
 4. Abrí la página de checkout.
-5. Verificá que el badge diga `TESTNET` o `DEV MODE`.
+5. Verificá que el badge diga `TESTNET`.
 6. Pagá un monto pequeño y firmá en la wallet.
 7. Al terminar, guardá el `hash` que devuelve `onSuccess`.
 
@@ -378,7 +389,7 @@ cambios de destino sin revisión.
 
 `<ZeniCheckout />` y `<ZeniQRHost />` muestran `<ZeniEnvironmentBadge />`:
 
-- `dev` y `testnet`: aviso con `⚠` y color de advertencia.
+- `testnet`: aviso con `⚠` y color de advertencia.
 - `prod`: indicación neutra.
 
 El badge no lee variables por su cuenta: usa el entorno ya validado por el SDK.
@@ -426,7 +437,7 @@ caliente.
 - [`docs/examples/ExamplePage.tsx`](./examples/ExamplePage.tsx): página
   copiable con checkout, wallet inyectada y QR.
 - [`docs/examples/.env.example`](./examples/.env.example): variables mínimas
-  para dev/testnet.
+  para testnet.
 
 ---
 

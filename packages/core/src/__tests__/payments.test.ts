@@ -45,7 +45,7 @@ const HASH = `0x${"b".repeat(64)}` as const;
 
 function makeConfig(overrides: Record<string, string> = {}): ZeniConfig {
   return resolveConfigFromEnv({
-    ZENIPAY_ENV: "dev",
+    ZENIPAY_ENV: "testnet",
     ZENIPAY_BASE_ENABLED: "true",
     ZENIPAY_BASE_WALLET: WALLET,
     ZENIPAY_BASE_RPC_URL: "https://rpc.example.com",
@@ -229,8 +229,26 @@ describe("preparePayment", () => {
       preparePayment(config, { ...nativeParams("a"), currency: "DAI" }),
     ).toThrowError(UnsupportedCurrencyError);
 
+    // USDC sin token explícito usa el USDC verificado de Base Sepolia.
+    const withDefault = preparePayment(config, {
+      ...tokenParams("b"),
+      token: undefined as unknown as ZeniTokenInfo,
+    });
+    expect(withDefault.token?.address).toBe("0x036cbd53842c5426634e7929541ec2318f3dcf7e");
+
+    // En Polygon Amoy no hay USDC verificado: el token sigue siendo obligatorio.
+    const polygonConfig = makeConfig({
+      ZENIPAY_POLYGON_ENABLED: "true",
+      ZENIPAY_POLYGON_WALLET: WALLET,
+      ZENIPAY_POLYGON_RPC_URL: "https://rpc.example.com",
+      ZENIPAY_POLYGON_CURRENCIES: "USDC,POL",
+    });
     expect(() =>
-      preparePayment(config, { ...tokenParams("b"), token: undefined as unknown as ZeniTokenInfo }),
+      preparePayment(polygonConfig, {
+        ...tokenParams("b2"),
+        network: "polygon",
+        token: undefined as unknown as ZeniTokenInfo,
+      }),
     ).toThrowError(MissingTokenError);
 
     expect(() =>
