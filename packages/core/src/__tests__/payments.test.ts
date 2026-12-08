@@ -229,8 +229,46 @@ describe("preparePayment", () => {
       preparePayment(config, { ...nativeParams("a"), currency: "DAI" }),
     ).toThrowError(UnsupportedCurrencyError);
 
+    // USDC sin token explícito usa el USDC verificado de Base Sepolia.
+    const withDefault = preparePayment(config, {
+      ...tokenParams("b"),
+      token: undefined as unknown as ZeniTokenInfo,
+    });
+    expect(withDefault.token?.address).toBe("0x036cbd53842c5426634e7929541ec2318f3dcf7e");
+
+    // En prod, Base y Polygon resuelven su USDC por defecto sin token explícito.
+    const prodConfig = makeConfig({
+      ZENIPAY_ENV: "prod",
+      ZENIPAY_POLYGON_ENABLED: "true",
+      ZENIPAY_POLYGON_WALLET: WALLET,
+      ZENIPAY_POLYGON_RPC_URL: "https://rpc.example.com",
+      ZENIPAY_POLYGON_CURRENCIES: "USDC,POL",
+    });
+    const baseProd = preparePayment(prodConfig, {
+      ...tokenParams("b4"),
+      token: undefined as unknown as ZeniTokenInfo,
+    });
+    expect(baseProd.token?.address).toBe("0x833589fcd6edb6e08f4c7c32d4f71b54bda02913");
+    const polygonProd = preparePayment(prodConfig, {
+      ...tokenParams("b3"),
+      network: "polygon",
+      token: undefined as unknown as ZeniTokenInfo,
+    });
+    expect(polygonProd.token?.address).toBe("0x3c499c542cef5e3811e1192ce708dcc503016b4b");
+
+    // En Polygon Amoy no hay USDC verificado: el token sigue siendo obligatorio.
+    const polygonConfig = makeConfig({
+      ZENIPAY_POLYGON_ENABLED: "true",
+      ZENIPAY_POLYGON_WALLET: WALLET,
+      ZENIPAY_POLYGON_RPC_URL: "https://rpc.example.com",
+      ZENIPAY_POLYGON_CURRENCIES: "USDC,POL",
+    });
     expect(() =>
-      preparePayment(config, { ...tokenParams("b"), token: undefined as unknown as ZeniTokenInfo }),
+      preparePayment(polygonConfig, {
+        ...tokenParams("b2"),
+        network: "polygon",
+        token: undefined as unknown as ZeniTokenInfo,
+      }),
     ).toThrowError(MissingTokenError);
 
     expect(() =>

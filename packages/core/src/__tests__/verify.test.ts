@@ -373,11 +373,64 @@ describe("verifyPayment", () => {
       verify(makeRpc(), baseParams({ currency: "DAI" })),
     ).rejects.toBeInstanceOf(UnsupportedCurrencyError);
 
+    // En Polygon Amoy no hay USDC verificado: el token sigue siendo obligatorio
+    // y la validación ocurre antes de tocar el RPC.
+    const polygonConfig = resolveConfigFromEnv({
+      ZENIPAY_ENV: "testnet",
+      ZENIPAY_POLYGON_ENABLED: "true",
+      ZENIPAY_POLYGON_WALLET: WALLET,
+      ZENIPAY_POLYGON_RPC_URL: "https://rpc.example.com",
+      ZENIPAY_POLYGON_CURRENCIES: "USDC,POL",
+    }).config;
+    const polygonRpc = makeRpc();
     await expect(
-      verify(makeRpc(), baseParams({ currency: "USDC" })),
+      verifyPayment(polygonConfig, baseParams({ network: "polygon", currency: "USDC" }), {
+        rpc: polygonRpc,
+        retry: { retries: 0 },
+      }),
     ).rejects.toBeInstanceOf(MissingTokenError);
+    expect(polygonRpc.request).not.toHaveBeenCalled();
 
     expect(rpc.request).not.toHaveBeenCalled();
+  });
+
+  it("Polygon prod: usa el USDC por defecto y exige 3 confirmaciones", async () => {
+    const config = resolveConfigFromEnv({
+      ZENIPAY_ENV: "prod",
+      ZENIPAY_POLYGON_ENABLED: "true",
+      ZENIPAY_POLYGON_WALLET: WALLET,
+      ZENIPAY_POLYGON_RPC_URL: "https://rpc.example.com",
+      ZENIPAY_POLYGON_CURRENCIES: "USDC,POL",
+    }).config;
+    const polygonUsdc = "0x3c499c542cEF5E3811e1192ce708dCC503016b4b" as const;
+    const run = (latestBlock: number, referenceId: string) =>
+      verifyPayment(
+        config,
+        baseParams({
+          network: "polygon",
+          currency: "USDC",
+          expectedAmount: "12.50",
+          referenceId,
+        }),
+        {
+          rpc: makeRpc({
+            chainId: hex(137),
+            blockNumber: hex(latestBlock),
+            transaction: {
+              from: FROM,
+              to: polygonUsdc,
+              value: "0x0",
+              input: transferInput(WALLET, 12_500_000n),
+            },
+          }),
+          store: new InMemoryVerificationStore(),
+          retry: { retries: 0 },
+        },
+      );
+
+    // Recibo en el bloque 99: con latest=100 hay 2 confirmaciones (< 3).
+    expect((await run(100, "pay_poly_pending")).status).toBe("PENDING");
+    expect((await run(101, "pay_poly_valid")).status).toBe("VALID");
   });
 
   it("propaga los errores de RPC como NetworkError", async () => {
