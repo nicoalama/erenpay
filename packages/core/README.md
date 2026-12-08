@@ -1,24 +1,24 @@
 # @zenipay/core
 
-Motor de cobros cripto **non-custodial** y embebible para apps React/Next.js.
-La app host define monto, red y activo; ZeniPay ejecuta o prepara la
-transferencia **sin custodia ni servidor central**. La configuración crítica
-se lee de **variables de entorno** (`ZENIPAY_*`): no hay administración en
-caliente ni claves en el SDK.
+Non-custodial crypto payment engine embeddable in React/Next.js apps.
+The host app defines amount, network and asset; ZeniPay executes or prepares
+the transfer **without custody and without a central server**. Critical
+configuration is read from **environment variables** (`ZENIPAY_*`): no
+hot-swappable admin config, and no keys inside the SDK.
 
-> Filosofía: pagos abiertos a cualquier cripto/red que el host configure por
-> `.env`. Las stablecoins son el uso probable, no el nicho. Las
-> suscripciones —cuando lleguen— quedan limitadas a stablecoins EVM.
+> Philosophy: payments open to any crypto/network the host configures via
+> `.env`. Stablecoins are the likely use case, not the niche. Subscriptions —
+> when they arrive — stay limited to EVM stablecoins.
 
-- Repositorio: https://github.com/nicoalama/zenipay
-- Documentación web: https://zenipay.vercel.app/docs
-- Licencia: MIT · Node.js 18+
+- Repository: https://github.com/nicoalama/zenipay
+- Web documentation: https://zenipay.vercel.app/docs
+- License: MIT · Node.js 18+
 
-## Instalación
+## Installation
 
 ```bash
 npm install @zenipay/core
-# npm install @zenipay/react   # opcional: hooks y componentes React
+# npm install @zenipay/react   # optional: React hooks and components
 ```
 
 ## Quickstart (EVM)
@@ -26,7 +26,7 @@ npm install @zenipay/core
 ```env
 ZENIPAY_ENV=testnet
 ZENIPAY_BASE_ENABLED=true
-ZENIPAY_BASE_WALLET=0xTuWalletReceptora
+ZENIPAY_BASE_WALLET=0xYourReceivingWallet
 ```
 
 ```ts
@@ -35,45 +35,47 @@ import { createZeniPay } from "@zenipay/core";
 const zeni = createZeniPay();
 console.log(zeni.environment); // "testnet" | "prod"
 
-const pago = await zeni.charge(
+const payment = await zeni.charge(
   { amount: "49.00", currency: "USDC", network: "base", referenceId: "ord_12345" },
-  { wallet }, // ZeniWallet adaptada por el host (MetaMask, WalletConnect, etc.)
+  { wallet }, // ZeniWallet adapted by the host (MetaMask, WalletConnect, etc.)
 );
 ```
 
-- `currency` nativa de red (ETH, POL, BNB…) no necesita `token`.
-- Un ERC-20/BEP-20 lo aporta el host por cobro:
-  `token: { address: "0x…", decimals: 6 }`. **Nunca se asumen decimales**
-  (el USDC en BSC usa 18, no 6). USDC verificado on-chain en Sepolia y
-  Base Sepolia viene como default del registro; en el resto, token explícito.
-- Antes de firmar se validan red y saldo (`checkPaymentReadiness()` →
-  `READY | CHAIN_MISMATCH | INSUFFICIENT_FUNDS`).
-- Errores tipados (`ZeniError` con `code`, `type` y `retryable`):
+- The network's native currency (ETH, POL, BNB…) needs no `token`.
+- Any ERC-20/BEP-20 is supplied by the host per charge:
+  `token: { address: "0x…", decimals: 6 }`. **Decimals are never assumed**
+  (USDC on BSC uses 18, not 6). USDC verified on-chain on Sepolia and
+  Base Sepolia ships as a registry default; everywhere else, pass the token
+  explicitly.
+- Network and balance are validated before signing
+  (`checkPaymentReadiness()` → `READY | CHAIN_MISMATCH | INSUFFICIENT_FUNDS`).
+- Typed errors (`ZeniError` with `code`, `type` and `retryable`):
   `UserRejectionError`, `InsufficientFundsError`, `ChainMismatchError`,
   `MissingTokenError`, `UnsupportedCurrencyError`, `IdempotencyError`,
-  `NetworkError`, `TransactionError`, entre otros.
+  `NetworkError`, `TransactionError`, among others.
 
-### Idempotencia
+### Idempotency
 
-Cada `referenceId` es **global**: se registra antes de enviar, repetir el
-mismo cobro devuelve el resultado previo sin volver a firmar, y reusarlo con
-otro monto/red/token lanza `IdempotencyError`. Para producción, el host
-inyecta su `ReferenceStore` (DB con restricción única o Redis `SET NX`); el
-SDK incluye `InMemoryReferenceStore` para un proceso.
+Every `referenceId` is **global**: it is recorded before sending, repeating
+the same charge returns the previous result without signing again, and
+reusing it with a different amount/network/token throws `IdempotencyError`.
+For production, the host injects its own `ReferenceStore` (a database with a
+unique constraint, or Redis `SET NX`); the SDK ships `InMemoryReferenceStore`
+for a single process.
 
-### QR sin wallet conectada
+### QR without a connected wallet
 
 ```ts
-const pedido = zeni.generatePaymentRequest({
+const request = zeni.generatePaymentRequest({
   amount: "49.00", currency: "ETH", network: "base",
 });
-pedido.uri; // EIP-681: ethereum:<wallet>@<chainId>?value=<wei>
+request.uri; // EIP-681: ethereum:<wallet>@<chainId>?value=<wei>
 ```
 
-### Verificación on-chain (lado servidor del host)
+### On-chain verification (on the host's server)
 
 ```ts
-const verificacion = await zeni.verifyPayment({
+const verification = await zeni.verifyPayment({
   transactionHash: "0x…",
   expectedAmount: "49.00",
   referenceId: "ord_12345",
@@ -83,22 +85,22 @@ const verificacion = await zeni.verifyPayment({
 // VALID | PENDING | FAILED | INVALID | DUPLICATE_REF
 ```
 
-No confíes en lo que reporta el cliente: verificá destino, monto exacto,
-token y confirmaciones contra la cadena antes de entregar el pedido.
+Never trust what the client reports: verify destination, exact amount,
+token and confirmations against the chain before delivering the order.
 
-## Redes soportadas
+## Supported networks
 
-Empezá siempre en **testnet** (`ZENIPAY_ENV=testnet`).
+Always start on **testnet** (`ZENIPAY_ENV=testnet`).
 
-| Familia | Redes | Testnet | Cómo se paga | Verificación |
+| Family | Networks | Testnet | How it is paid | Verification |
 |---|---|---|---|---|
-| EVM | Ethereum, Base, Polygon, BSC | Sepolia · Base Sepolia · Amoy · Chapel | La wallet del usuario firma (`0x…`) | `verifyPayment()` |
-| Solana | mainnet-beta | devnet | **La wallet del usuario firma** (Phantom/Solflare vía adapter del host); SOL o cualquier SPL configurado | Firma + transferencia parseada (`confirmed`/`finalized`) |
-| Tron | mainnet | Nile | La wallet del usuario firma (TronLink/TronWeb del host); TRX o cualquier TRC-20. Sin gas: energía/bandwidth (`feeLimitSun`) | txid + bloque + `receipt` contra el nodo |
-| Bitcoin on-chain | mainnet | testnet | QR BIP21 — el pagador paga desde su wallet; el SDK no firma | txid contra API Esplora (destino, sats, confirmaciones) |
-| Lightning | — | — | Factura BOLT11 creada por el **executor del host** (su nodo/LNbits). Sin executor, error explícito: nunca se simula | Invoice liquidada, por **monto neto** acreditado |
+| EVM | Ethereum, Base, Polygon, BSC | Sepolia · Base Sepolia · Amoy · Chapel | The user's wallet signs (`0x…`) | `verifyPayment()` |
+| Solana | mainnet-beta | devnet | **The user's wallet signs** (Phantom/Solflare via the host's adapter); SOL or any configured SPL | Signature + parsed transfer (`confirmed`/`finalized`) |
+| Tron | mainnet | Nile | The user's wallet signs (host's TronLink/TronWeb); TRX or any TRC-20. No gas: energy/bandwidth (`feeLimitSun`) | txid + block + `receipt` against the node |
+| Bitcoin on-chain | mainnet | testnet | BIP21 QR — the payer pays from their own wallet; the SDK signs nothing | txid against an Esplora API (destination, sats, confirmations) |
+| Lightning | — | — | BOLT11 invoice created by the **host's executor** (their node/LNbits). Without an executor, explicit error: never simulated | Settled invoice, by **net** credited amount |
 
-Subpaths tree-shakables por familia (solo pagás el peso que importás):
+Tree-shakable subpaths per family (you only ship the weight you import):
 
 ```ts
 import { createSolanaAdapter } from "@zenipay/core/solana";
@@ -115,48 +117,49 @@ const tron = createTronAdapter(tronConfig, createTronGridClient(nodeUrl));
 await tron.charge({ amount: "5", currency: "USDT", tokenAddress }, tronLinkAdapter);
 
 const bitcoin = createBitcoinAdapter(bitcoinConfig, createEsploraClient(explorerApiUrl));
-bitcoin.createPaymentRequest({ amount: "0.001" }); // QR BIP21
+bitcoin.createPaymentRequest({ amount: "0.001" }); // BIP21 QR
 
 const lightning = createLightningAdapter(
   lightningConfig,
-  createLnbitsExecutor({ baseUrl, invoiceKey }), // LNbits del host
+  createLnbitsExecutor({ baseUrl, invoiceKey }), // the host's LNbits
 );
-await lightning.createPaymentRequest({ amount: "0.001", memo: "Orden 123" });
+await lightning.createPaymentRequest({ amount: "0.001", memo: "Order 123" });
 ```
 
-## Variables de entorno
+## Environment variables
 
-Un bloque `ZENIPAY_<RED>_*` por red/familia. Regla general: por red
-habilitada es obligatorio `_ENABLED` + `_WALLET` (excepto Lightning, solo
-`_ENABLED`); el endpoint y `_CURRENCIES` son opcionales. Lo demás —wallet que
-firma, mint/contrato y decimales del token, executor LNbits— vive en código
-o en el cobro, **nunca en `.env`** (y ninguna clave privada, jamás).
+One `ZENIPAY_<NETWORK>_*` block per network/family. General rule: per
+enabled network, `_ENABLED` + `_WALLET` are required (except Lightning,
+`_ENABLED` only); the endpoint and `_CURRENCIES` are optional. Everything
+else — the signing wallet, token mint/contract and decimals, the LNbits
+executor — lives in code or in the charge, **never in `.env`** (and no
+private key, ever).
 
-| Variable | Obligatoria | Notas |
+| Variable | Required | Notes |
 |---|---|---|
-| `ZENIPAY_ENV` | **Sí, siempre** | `testnet` o `prod`; elige el entorno para **todas** las familias (no hay switch por red) |
-| `ZENIPAY_DEFAULT_CHAIN` | No | Red EVM por defecto si el cobro no especifica red; debe estar habilitada |
-| `ZENIPAY_<RED>_ENABLED` | Para usar la red | `true`/`false`. `createZeniPay()` exige al menos una red EVM habilitada |
-| `ZENIPAY_<RED>_WALLET` | Sí, si está habilitada (excepto Lightning) | Dirección receptora pública: EVM `0x…`, Solana base58, Tron `T…`, Bitcoin |
-| `ZENIPAY_<RED>_RPC_URL` | No | Endpoint propio; si falta se usa el default público de la red (solo desarrollo) |
-| `ZENIPAY_<RED>_CURRENCIES` | No | Lista separada por comas; defaults por red si se omite |
+| `ZENIPAY_ENV` | **Yes, always** | `testnet` or `prod`; selects the environment for **all** families (there is no per-network switch) |
+| `ZENIPAY_DEFAULT_CHAIN` | No | Default EVM network when a charge does not specify one; must be enabled |
+| `ZENIPAY_<NETWORK>_ENABLED` | To use the network | `true`/`false`. `createZeniPay()` requires at least one enabled EVM network |
+| `ZENIPAY_<NETWORK>_WALLET` | Yes, if enabled (except Lightning) | Public receiving address: EVM `0x…`, Solana base58, Tron `T…`, Bitcoin |
+| `ZENIPAY_<NETWORK>_RPC_URL` | No | Your own endpoint; if omitted, the network's public default is used (development only) |
+| `ZENIPAY_<NETWORK>_CURRENCIES` | No | Comma-separated list; per-network defaults if omitted |
 
-El endpoint cambia de nombre según familia: `_RPC_URL` en EVM y Solana,
-`ZENIPAY_TRON_NODE_URL` en Tron, `ZENIPAY_BITCOIN_EXPLORER_API_URL` en
-Bitcoin. Lightning no lleva wallet en `.env`: solo
-`ZENIPAY_LIGHTNING_ENABLED` (+ `_CURRENCIES` opcional) y el executor inyectado
-en código.
+The endpoint name changes per family: `_RPC_URL` on EVM and Solana,
+`ZENIPAY_TRON_NODE_URL` on Tron, `ZENIPAY_BITCOIN_EXPLORER_API_URL` on
+Bitcoin. Lightning carries no wallet in `.env`: only
+`ZENIPAY_LIGHTNING_ENABLED` (plus optional `_CURRENCIES`) and the executor
+injected in code.
 
 ```env
 # Solana (testnet = devnet)
 ZENIPAY_SOLANA_ENABLED=true
-ZENIPAY_SOLANA_WALLET=TuDireccionPublicaBase58
+ZENIPAY_SOLANA_WALLET=YourPublicBase58Address
 ZENIPAY_SOLANA_RPC_URL=https://api.devnet.solana.com
 ZENIPAY_SOLANA_CURRENCIES=SOL,USDC
 
 # Tron (testnet = Nile)
 ZENIPAY_TRON_ENABLED=true
-ZENIPAY_TRON_WALLET=TuDireccionT...
+ZENIPAY_TRON_WALLET=YourT...Address
 ZENIPAY_TRON_NODE_URL=https://nile.trongrid.io
 ZENIPAY_TRON_CURRENCIES=TRX,USDT
 
@@ -165,37 +168,36 @@ ZENIPAY_BITCOIN_ENABLED=true
 ZENIPAY_BITCOIN_WALLET=bc1...
 ZENIPAY_BITCOIN_EXPLORER_API_URL=https://blockstream.info/testnet/api
 
-# Lightning (sin wallet en .env: cobra contra el nodo/LNbits del host)
+# Lightning (no wallet in .env: charges against the host's node/LNbits)
 ZENIPAY_LIGHTNING_ENABLED=true
 ZENIPAY_LIGHTNING_CURRENCIES=BTC
 ```
 
-Ver el bloque completo comentado en
+See the full commented block in
 [`packages/core/.env.example`](https://github.com/nicoalama/zenipay/blob/main/packages/core/.env.example)
-y la guía paso a paso en
+and the step-by-step guide in
 [`docs/multichain-enablement.md`](https://github.com/nicoalama/zenipay/blob/main/docs/multichain-enablement.md).
 
-## Límites (alcance actual)
+## Limits (current scope)
 
-- **Pagos únicos**: toda red habilitada, cualquier activo que el host
-  configure. El pagador paga siempre el gas/fee en la moneda nativa de la red.
-- **Suscripciones**: no están en 0.2.x. Planeadas para v1.2.0, solo EVM y
-  solo stablecoins.
-- **Webhooks**: no están en 0.2.x. La verificación es pull-based
-  (`verifyPayment`); el diseño (indexador + webhooks firmados) está en
-  construcción y su implementación queda registrada como seguimiento.
-- Sin bridge ni swap: cada pago se liquida en su propia red.
-- **Non-custodial siempre**: ZeniPay nunca guarda claves ni fondos. En
-  Lightning cobra contra el nodo del host y la liquidación se verifica
-  contra ese mismo executor.
+- **One-off payments**: every enabled network, any asset the host configures.
+  The payer always pays the gas/fee in the network's native currency.
+- **Subscriptions**: not in 0.2.x. Planned for v1.2.0, EVM stablecoins only.
+- **Webhooks**: not in 0.2.x. Verification is pull-based
+  (`verifyPayment`); the design (indexer + signed webhooks) is in progress
+  and its implementation is tracked separately.
+- No bridge and no swap: every payment settles on its own network.
+- **Non-custodial, always**: ZeniPay never stores keys or funds. On
+  Lightning it charges against the host's node and settlement is verified
+  against that same executor.
 
-## Desarrollo (monorepo)
+## Development (monorepo)
 
 ```bash
 pnpm install
 pnpm build && pnpm typecheck && pnpm test
 ```
 
-## Licencia
+## License
 
-MIT — ver [LICENSE](https://github.com/nicoalama/zenipay/blob/main/LICENSE).
+MIT — see [LICENSE](https://github.com/nicoalama/zenipay/blob/main/LICENSE).
