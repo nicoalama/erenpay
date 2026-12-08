@@ -43,7 +43,8 @@ export function createLnbitsExecutor(input: {
   fetchFn?: typeof fetch;
 }): LightningExecutor {
   const fetchFn = input.fetchFn ?? fetch;
-  const base = input.baseUrl.replace(/\/+$/, "");
+  let base = input.baseUrl;
+  while (base.endsWith("/")) base = base.slice(0, -1);
   const headers = { "Content-Type": "application/json", "X-Api-Key": input.invoiceKey };
   return {
     async createInvoice({ amountSats, memo, expirySeconds }) {

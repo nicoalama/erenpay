@@ -90,7 +90,9 @@ function url(env: EnvSource, prefix: string, suffix: string, fallback: string): 
   try {
     const u = new URL(raw);
     if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error("protocolo");
-    return raw.replace(/\/+$/, "");
+    let trimmed = raw;
+    while (trimmed.endsWith("/")) trimmed = trimmed.slice(0, -1);
+    return trimmed;
   } catch {
     throw new ConfigInvalidError(`URL inválida en ${prefix}_${suffix}: "${raw}".`, { variable: `${prefix}_${suffix}` });
   }

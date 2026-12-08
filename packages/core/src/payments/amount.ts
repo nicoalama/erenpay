@@ -43,6 +43,7 @@ export function formatAmount(baseUnits: bigint, decimals: number): string {
 
   const padded = baseUnits.toString().padStart(decimals + 1, "0");
   const whole = padded.slice(0, padded.length - decimals);
-  const fraction = padded.slice(padded.length - decimals).replace(/0+$/, "");
+  let fraction = padded.slice(padded.length - decimals);
+  while (fraction.endsWith("0")) fraction = fraction.slice(0, -1);
   return fraction.length > 0 ? `${whole}.${fraction}` : whole;
 }
