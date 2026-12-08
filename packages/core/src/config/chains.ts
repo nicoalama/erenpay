@@ -32,6 +32,10 @@ export interface ChainDefinition {
 
 export const CHAIN_KEYS = ["ethereum", "base", "polygon"] as const satisfies readonly ZeniChainKey[];
 
+// Fase actual: solo testnet (decisión del dueño). Las variantes prod quedan
+// en el registro sin defaults de token hasta la fase de lanzamiento; en
+// testnet, Ethereum y Base tienen USDC verificado y Polygon requiere token
+// explícito del host.
 export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> = {
   ethereum: {
     key: "ethereum",
@@ -44,7 +48,6 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
       nativeCurrency: "ETH",
       defaultCurrencies: ["USDC", "USDT", "ETH"],
       explorerUrl: "https://etherscan.io",
-      knownUsdc: "0xA0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
       defaultConfirmations: 2,
     },
     testnet: {
@@ -69,7 +72,6 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
       nativeCurrency: "ETH",
       defaultCurrencies: ["USDC", "ETH"],
       explorerUrl: "https://basescan.org",
-      knownUsdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
       defaultConfirmations: 1,
     },
     testnet: {
@@ -94,10 +96,6 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
       nativeCurrency: "POL",
       defaultCurrencies: ["USDC", "USDT"],
       explorerUrl: "https://polygonscan.com",
-      // USDC nativo de Circle en Polygon. Verificación on-chain pendiente
-      // (RPC públicos inaccesibles desde el entorno de desarrollo); default
-      // aceptado por decisión del dueño, a validar con pruebas.
-      knownUsdc: "0x3c499c542cEF5E3811e1192ce708dCC503016b4b",
       defaultConfirmations: 3,
     },
     testnet: {

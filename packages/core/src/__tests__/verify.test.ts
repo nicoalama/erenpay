@@ -394,43 +394,38 @@ describe("verifyPayment", () => {
     expect(rpc.request).not.toHaveBeenCalled();
   });
 
-  it("Polygon prod: usa el USDC por defecto y exige 3 confirmaciones", async () => {
+  it("Polygon Amoy: valida con el token explícito del host", async () => {
     const config = resolveConfigFromEnv({
-      ZENIPAY_ENV: "prod",
+      ZENIPAY_ENV: "testnet",
       ZENIPAY_POLYGON_ENABLED: "true",
       ZENIPAY_POLYGON_WALLET: WALLET,
       ZENIPAY_POLYGON_RPC_URL: "https://rpc.example.com",
       ZENIPAY_POLYGON_CURRENCIES: "USDC,POL",
     }).config;
-    const polygonUsdc = "0x3c499c542cEF5E3811e1192ce708dCC503016b4b" as const;
-    const run = (latestBlock: number, referenceId: string) =>
-      verifyPayment(
-        config,
-        baseParams({
-          network: "polygon",
-          currency: "USDC",
-          expectedAmount: "12.50",
-          referenceId,
+    const result = await verifyPayment(
+      config,
+      baseParams({
+        network: "polygon",
+        currency: "USDC",
+        expectedAmount: "12.50",
+        referenceId: "pay_poly_amoy",
+        token: USDC,
+      }),
+      {
+        rpc: makeRpc({
+          chainId: hex(80002),
+          transaction: {
+            from: FROM,
+            to: TOKEN,
+            value: "0x0",
+            input: transferInput(WALLET, 12_500_000n),
+          },
         }),
-        {
-          rpc: makeRpc({
-            chainId: hex(137),
-            blockNumber: hex(latestBlock),
-            transaction: {
-              from: FROM,
-              to: polygonUsdc,
-              value: "0x0",
-              input: transferInput(WALLET, 12_500_000n),
-            },
-          }),
-          store: new InMemoryVerificationStore(),
-          retry: { retries: 0 },
-        },
-      );
-
-    // Recibo en el bloque 99: con latest=100 hay 2 confirmaciones (< 3).
-    expect((await run(100, "pay_poly_pending")).status).toBe("PENDING");
-    expect((await run(101, "pay_poly_valid")).status).toBe("VALID");
+        store: new InMemoryVerificationStore(),
+        retry: { retries: 0 },
+      },
+    );
+    expect(result.status).toBe("VALID");
   });
 
   it("propaga los errores de RPC como NetworkError", async () => {
