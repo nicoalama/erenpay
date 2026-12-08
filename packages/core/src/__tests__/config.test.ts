@@ -109,6 +109,7 @@ describe("resolveConfigFromEnv: variables obligatorias", () => {
         "ZENIPAY_ETHEREUM_ENABLED",
         "ZENIPAY_BASE_ENABLED",
         "ZENIPAY_POLYGON_ENABLED",
+        "ZENIPAY_BSC_ENABLED",
       ]);
     }
   });

@@ -17,6 +17,7 @@ import {
   UnsupportedCurrencyError,
 } from "./errors";
 import { requireChain, resolveToken, validateReferenceId } from "./charge";
+import { getChainVariant, getKnownUsdc } from "../config/chains";
 import { withBackoff } from "./retry";
 import { createJsonRpcClient } from "./rpc";
 import { InMemoryVerificationStore } from "./verificationStore";
@@ -149,7 +150,12 @@ export async function verifyPayment(
     throw new UnsupportedCurrencyError(currency, chain.name, chain.currencies);
   }
 
-  const token = resolveToken(chain, currency, params.token);
+  const token = resolveToken(
+    chain,
+    currency,
+    params.token,
+    currency === "USDC" ? getKnownUsdc(chain.key, config.isTestnet) : undefined,
+  );
   const decimals = token?.decimals ?? 18;
   const amountBaseUnits = parseAmount(params.expectedAmount, decimals);
   const referenceId = params.referenceId.trim();
@@ -159,7 +165,9 @@ export async function verifyPayment(
     throw new InvalidTransactionHashError();
   }
 
-  const minConfirmations = params.minConfirmations ?? 1;
+  const minConfirmations =
+    params.minConfirmations ??
+    getChainVariant(chain.key, config.isTestnet).defaultConfirmations;
   if (!Number.isInteger(minConfirmations) || minConfirmations < 0) {
     throw new InvalidVerificationParamsError(
       "minConfirmations debe ser un entero mayor o igual a 0.",

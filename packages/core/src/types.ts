@@ -1,6 +1,6 @@
 export type ZeniEnvironment = "testnet" | "prod";
 
-export type ZeniChainKey = "ethereum" | "base" | "polygon";
+export type ZeniChainKey = "ethereum" | "base" | "polygon" | "bsc";
 
 /** Símbolo de la moneda (ej. "USDC", "ETH"). */
 export type ZeniCurrency = string;
@@ -62,7 +62,7 @@ export interface ZeniWallet {
  * Familia de cadena (#54). El registro declara una por red; cada familia
  * tiene su adaptador y su propio contrato de wallet/executor.
  */
-export type ChainFamily = "evm" | "solana" | "bitcoin";
+export type ChainFamily = "evm" | "solana" | "tron" | "bitcoin" | "lightning";
 
 /** Parámetros agnósticos a la familia para armar una transferencia. */
 export interface PrepareTransferParams {

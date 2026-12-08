@@ -32,7 +32,7 @@ export interface ChainDefinition {
   readonly testnet: ChainVariant;
 }
 
-export const CHAIN_KEYS = ["ethereum", "base", "polygon"] as const satisfies readonly ZeniChainKey[];
+export const CHAIN_KEYS = ["ethereum", "base", "polygon", "bsc"] as const satisfies readonly ZeniChainKey[];
 
 // Fase actual: solo testnet (decisión del dueño). Las variantes prod quedan
 // en el registro sin defaults de token hasta la fase de lanzamiento; en
@@ -110,6 +110,30 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
       nativeCurrency: "POL",
       defaultCurrencies: ["USDC", "USDT"],
       explorerUrl: "https://amoy.polygonscan.com",
+      defaultConfirmations: 1,
+    },
+  },
+  bsc: {
+    key: "bsc",
+    label: "BNB Smart Chain",
+    family: "evm",
+    envPrefix: "ZENIPAY_BSC",
+    mainnet: {
+      name: "BNB Smart Chain",
+      chainId: 56,
+      defaultRpcUrl: "https://bsc-dataseed.binance.org",
+      nativeCurrency: "BNB",
+      defaultCurrencies: ["BNB", "USDC", "USDT"],
+      explorerUrl: "https://bscscan.com",
+      defaultConfirmations: 3,
+    },
+    testnet: {
+      name: "BSC Testnet (Chapel)",
+      chainId: 97,
+      defaultRpcUrl: "https://data-seed-prebsc-1-s1.binance.org:8545",
+      nativeCurrency: "BNB",
+      defaultCurrencies: ["BNB", "USDC", "USDT"],
+      explorerUrl: "https://testnet.bscscan.com",
       defaultConfirmations: 1,
     },
   },

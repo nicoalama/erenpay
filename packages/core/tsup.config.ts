@@ -1,7 +1,13 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig({
-  entry: ["src/index.ts"],
+  entry: [
+    "src/index.ts",
+    "src/adapters/solana.ts",
+    "src/adapters/tron.ts",
+    "src/adapters/bitcoin.ts",
+    "src/adapters/lightning.ts",
+  ],
   format: ["esm", "cjs"],
   dts: true,
   clean: true,

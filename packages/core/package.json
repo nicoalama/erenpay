@@ -20,6 +20,26 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
+    },
+    "./solana": {
+      "types": "./dist/adapters/solana.d.ts",
+      "import": "./dist/adapters/solana.js",
+      "require": "./dist/adapters/solana.cjs"
+    },
+    "./tron": {
+      "types": "./dist/adapters/tron.d.ts",
+      "import": "./dist/adapters/tron.js",
+      "require": "./dist/adapters/tron.cjs"
+    },
+    "./bitcoin": {
+      "types": "./dist/adapters/bitcoin.d.ts",
+      "import": "./dist/adapters/bitcoin.js",
+      "require": "./dist/adapters/bitcoin.cjs"
+    },
+    "./lightning": {
+      "types": "./dist/adapters/lightning.d.ts",
+      "import": "./dist/adapters/lightning.js",
+      "require": "./dist/adapters/lightning.cjs"
     }
   },
   "files": [
@@ -54,6 +74,11 @@
     "base",
     "polygon",
     "sdk",
-    "react"
+    "react",
+    "solana",
+    "tron",
+    "bitcoin",
+    "lightning",
+    "bsc"
   ]
 }

@@ -58,3 +58,30 @@ playground se configura con `NEXT_PUBLIC_ZENIPAY_POLYGON_USDC_TOKEN`.
   trabajo continuo, configurar un RPC dedicado por red.
 - **Badge de entorno**: en testnet la UI muestra siempre el badge
   "Testnet" para que nunca se confunda con dinero real.
+
+## Familias no-EVM y BSC (v1.1.0, orden del dueño)
+
+| Familia | Redes | Firma | Verificación | `.env` |
+|---|---|---|---|---|
+| EVM | Ethereum, Base, Polygon, **BSC** (56/97) | Wallet del usuario (`0x…`) | `verifyPayment()` (charge/verify unificados) | `ZENIPAY_<RED>_*` como siempre |
+| Solana | devnet/mainnet-beta | **Wallet del usuario** (Phantom/Solflare vía adapter del host, método A, #57) | Firma + estado `confirmed` (o `finalized`) + transferencia parseada a destino/monto | `ZENIPAY_SOLANA_ENABLED/WALLET/RPC_URL/CURRENCIES` |
+| Tron | Nile/mainnet | **Wallet del usuario** (TronLink/TronWeb del host, #66) | txid + info de bloque: destino, monto, `receipt=SUCCESS`, confirmaciones | `ZENIPAY_TRON_ENABLED/WALLET/NODE_URL/CURRENCIES` |
+| Bitcoin | testnet/mainnet | Wallet externa del pagador (QR BIP21); el SDK no firma | txid contra API Esplora: vout al destino, monto en sats, confirmaciones | `ZENIPAY_BITCOIN_ENABLED/WALLET/EXPLORER_API_URL/CURRENCIES` |
+| Lightning | — | **Executor del host** (LND/LNbits): crea la invoice BOLT11 | Invoice liquidada + monto **neto** (msat→sats) contra el executor | `ZENIPAY_LIGHTNING_ENABLED/CURRENCIES` + executor inyectado en código |
+
+Claves de custodia, una frase por familia: Solana/Tron — ZeniPay nunca tiene la clave, firma la wallet del usuario. Bitcoin — el pagador firma en su wallet, ZeniPay solo genera el pedido y verifica. Lightning — **ZeniPay no custodia fondos ni claves: cobra contra el nodo del host y la liquidación se verifica contra ese mismo executor; sin executor no hay Lightning.**
+
+Uso mínimo no-EVM (subpaths tree-shakables `@zenipay/core/solana`, `/tron`, `/bitcoin`, `/lightning`):
+
+```ts
+const solana = createSolanaAdapter(solanaConfig, rpc);
+await solana.charge({ amount: "10", currency: "USDC", tokenMint: MINT }, phantomAdapter);
+const tron = createTronAdapter(tronConfig, tronGridClient);
+await tron.charge({ amount: "5", currency: "USDT", tokenAddress: USDT_TRON }, tronLinkAdapter);
+const bitcoin = createBitcoinAdapter(bitcoinConfig, esploraClient);
+const req = bitcoin.createPaymentRequest({ amount: "0.001" }); // QR BIP21
+const lightning = createLightningAdapter(lightningConfig, createLnbitsExecutor({ baseUrl, invoiceKey }));
+await lightning.createPaymentRequest({ amount: "0.001", memo: "Orden 123" });
+```
+
+Suscripciones (v1.2.0) siguen solo EVM/stablecoins: ninguna familia de esta tabla promete cobros recurrentes.
