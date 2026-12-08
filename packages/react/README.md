@@ -1,34 +1,34 @@
 # @zenipay/react
 
-Hooks y componentes React sobre [`@zenipay/core`](https://www.npmjs.com/package/@zenipay/core):
-checkout con firma de wallet, QR de cobro sin conectar nada, y badge de
-ambiente obligatorio. **Non-custodial**: la transferencia va directo de la
-wallet del pagador a la wallet receptora configurada por el host en `.env`.
+React hooks and components on top of [`@zenipay/core`](https://www.npmjs.com/package/@zenipay/core):
+wallet-signature checkout, a payment QR that needs nothing connected, and a
+mandatory environment badge. **Non-custodial**: the transfer goes straight
+from the payer's wallet to the receiving wallet the host configured in `.env`.
 
-- Repositorio: https://github.com/nicoalama/zenipay
-- Documentación web: https://zenipay.vercel.app/docs
-- Licencia: MIT · React 18+ · Node.js 18+
+- Repository: https://github.com/nicoalama/zenipay
+- Web documentation: https://zenipay.vercel.app/docs
+- License: MIT · React 18+ · Node.js 18+
 
-## Instalación
+## Installation
 
 ```bash
 npm install @zenipay/core @zenipay/react
 ```
 
-## Configuración (la hace el core, por `.env`)
+## Configuration (handled by core, via `.env`)
 
 ```env
 ZENIPAY_ENV=testnet
 ZENIPAY_BASE_ENABLED=true
-ZENIPAY_BASE_WALLET=0xTuWalletReceptora
+ZENIPAY_BASE_WALLET=0xYourReceivingWallet
 ```
 
-`ZENIPAY_ENV` (`testnet` | `prod`) es obligatoria siempre y aplica a todas
-las familias. Por red habilitada van `_ENABLED` + `_WALLET` (excepto
-Lightning, solo `_ENABLED`); endpoint y `_CURRENCIES` son opcionales. La
-tabla completa por familia (EVM, Solana, Tron, Bitcoin, Lightning) está en
-el README de [`@zenipay/core`](https://www.npmjs.com/package/@zenipay/core#variables-de-entorno).
-Empezá siempre en **testnet**.
+`ZENIPAY_ENV` (`testnet` | `prod`) is always required and applies to every
+family. Per enabled network, `_ENABLED` + `_WALLET` are required (except
+Lightning, `_ENABLED` only); endpoint and `_CURRENCIES` are optional. The
+full table per family (EVM, Solana, Tron, Bitcoin, Lightning) is in the
+[`@zenipay/core`](https://www.npmjs.com/package/@zenipay/core#environment-variables)
+README. Always start on **testnet**.
 
 ## Checkout
 
@@ -45,21 +45,22 @@ const zeni = createZeniPay();
   currency="ETH"
   network="base"
   wallet={wallet}
-  onSuccess={(pago) => console.log(pago.hash)}
+  onSuccess={(payment) => console.log(payment.hash)}
 />;
 ```
 
 - `network`: `"ethereum" | "base" | "polygon" | "bsc"`.
-- ERC-20/BEP-20: pasá `token={{ address, decimals }}` (nunca se asumen
-  decimales; en BSC el USDC usa 18). La moneda nativa no necesita `token`.
-- `zeni` puede ser `null` mientras carga: el componente muestra el estado de
-  inicialización sin romper el render. Sin wallet, bloquea el cobro.
-- El host inyecta `wallet`, `store` (idempotencia) y `retry` por props.
-  `referenceId` es global: reusarlo con otros datos lanza `IdempotencyError`.
-- Antes del título se renderiza `<ZeniEnvironmentBadge />`: en `testnet`
-  muestra aviso visible para que nunca se confunda con dinero real.
+- ERC-20/BEP-20: pass `token={{ address, decimals }}` (decimals are never
+  assumed; USDC on BSC uses 18). The native currency needs no `token`.
+- `zeni` may be `null` while loading: the component shows the initializing
+  state without breaking the render. Without a wallet, checkout is blocked.
+- The host injects `wallet`, `store` (idempotency) and `retry` via props.
+  `referenceId` is global: reusing it with different data throws
+  `IdempotencyError`.
+- `<ZeniEnvironmentBadge />` renders above the title: on `testnet` it shows
+  a visible warning so it is never confused with real money.
 
-### Hook de cobro
+### Charge hook
 
 ```tsx
 import { useZeniCharge } from "@zenipay/react";
@@ -69,9 +70,9 @@ const { status, result, error, environment, isTestnet, charge, reset } =
 ```
 
 `status`: `IDLE | LOADING | READY | PENDING_SIGNATURE | SUCCESS | FAILED`.
-Los errores son tipados (`ZeniError` de `@zenipay/core`).
+Errors are typed (`ZeniError` from `@zenipay/core`).
 
-## QR de cobro (sin wallet conectada)
+## Payment QR (no connected wallet)
 
 ```tsx
 import { ZeniQRHost } from "@zenipay/react";
@@ -79,29 +80,29 @@ import { ZeniQRHost } from "@zenipay/react";
 <ZeniQRHost zeni={zeni} amount="49.00" currency="ETH" network="base" />;
 ```
 
-Genera el código EIP-681 copiable para que el pagador lo escanee o lo pegue
-en su billetera. El hook equivalente es `useZeniPaymentRequest(zeni, params)`
-(`status`, `request`, `error`, `copy()`). El QR por sí solo **no** confirma
-el pago: verificá on-chain en el servidor con `zeni.verifyPayment()` de core
-antes de entregar el pedido.
+Generates the copyable EIP-681 code for the payer to scan or paste into
+their wallet. The equivalent hook is `useZeniPaymentRequest(zeni, params)`
+(`status`, `request`, `error`, `copy()`). The QR alone does **not** confirm
+the payment: verify on-chain on your server with core's `zeni.verifyPayment()`
+before delivering the order.
 
-## Familias no-EVM
+## Non-EVM families
 
-Los adaptadores Solana / Tron / Bitcoin on-chain / Lightning viven en el
-core, con subpaths tree-shakables (`@zenipay/core/solana`, `/tron`,
-`/bitcoin`, `/lightning`): Solana y Tron los firma la wallet del usuario
-(Phantom, TronLink — vía adapter del host), Bitcoin se cobra por QR BIP21, y
-Lightning cobra contra el nodo/LNbits del host (sin executor no hay
-Lightning). Los componentes de esta librería cubren el flujo EVM; para las
-demás familias usá los adaptadores del core directamente.
+The Solana / Tron / Bitcoin on-chain / Lightning adapters live in core, with
+tree-shakable subpaths (`@zenipay/core/solana`, `/tron`, `/bitcoin`,
+`/lightning`): Solana and Tron are signed by the user's wallet (Phantom,
+TronLink — via the host's adapter), Bitcoin is charged via BIP21 QR, and
+Lightning charges against the host's node/LNbits (no executor, no Lightning).
+This package's components cover the EVM flow; for the other families, use
+core's adapters directly.
 
-## Límites (alcance actual)
+## Limits (current scope)
 
-- **Suscripciones**: no están en 0.2.x (planeadas para v1.2.0, solo EVM/stablecoins).
-- **Webhooks**: no están en 0.2.x; la verificación es pull-based con
+- **Subscriptions**: not in 0.2.x (planned for v1.2.0, EVM stablecoins only).
+- **Webhooks**: not in 0.2.x; verification is pull-based with
   `verifyPayment()`.
-- El pagador paga el gas/fee de su red. Sin custodia, sin claves en el SDK.
+- The payer pays their network's gas/fee. No custody, no keys in the SDK.
 
-## Licencia
+## License
 
-MIT — ver [LICENSE](https://github.com/nicoalama/zenipay/blob/main/LICENSE).
+MIT — see [LICENSE](https://github.com/nicoalama/zenipay/blob/main/LICENSE).
