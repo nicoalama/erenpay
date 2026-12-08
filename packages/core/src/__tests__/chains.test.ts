@@ -38,6 +38,12 @@ describe("registro de redes (multichain EVM)", () => {
     expect(getKnownUsdc("polygon", true)).toBeUndefined();
   });
 
+  it("declara la familia evm en las tres redes del registro", () => {
+    expect(CHAIN_DEFINITIONS.ethereum.family).toBe("evm");
+    expect(CHAIN_DEFINITIONS.base.family).toBe("evm");
+    expect(CHAIN_DEFINITIONS.polygon.family).toBe("evm");
+  });
+
   it("resuelve la variante testnet según el entorno", () => {
     expect(getChainVariant("base", true).chainId).toBe(84532);
     expect(CHAIN_DEFINITIONS.polygon.testnet.chainId).toBe(80002);

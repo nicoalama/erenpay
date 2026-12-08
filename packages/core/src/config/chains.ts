@@ -1,4 +1,4 @@
-import type { ZeniChainKey, ZeniTokenInfo } from "../types";
+import type { ChainFamily, ZeniChainKey, ZeniTokenInfo } from "../types";
 
 export interface ChainVariant {
   /** Nombre de la red concreta (ej. "Base Sepolia"). */
@@ -24,6 +24,8 @@ export interface ChainVariant {
 export interface ChainDefinition {
   readonly key: ZeniChainKey;
   readonly label: string;
+  /** Familia del adaptador que implementa esta red (contrato #54). */
+  readonly family: ChainFamily;
   /** Prefijo de las variables de entorno (ej. ZENIPAY_BASE). */
   readonly envPrefix: string;
   readonly mainnet: ChainVariant;
@@ -40,6 +42,7 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
   ethereum: {
     key: "ethereum",
     label: "Ethereum",
+    family: "evm",
     envPrefix: "ZENIPAY_ETHEREUM",
     mainnet: {
       name: "Ethereum",
@@ -64,6 +67,7 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
   base: {
     key: "base",
     label: "Base",
+    family: "evm",
     envPrefix: "ZENIPAY_BASE",
     mainnet: {
       name: "Base",
@@ -88,6 +92,7 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
   polygon: {
     key: "polygon",
     label: "Polygon",
+    family: "evm",
     envPrefix: "ZENIPAY_POLYGON",
     mainnet: {
       name: "Polygon",
