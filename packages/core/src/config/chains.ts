@@ -1,4 +1,4 @@
-import type { ZeniChainKey } from "../types";
+import type { ZeniChainKey, ZeniTokenInfo } from "../types";
 
 export interface ChainVariant {
   /** Nombre de la red concreta (ej. "Base Sepolia"). */
@@ -7,6 +7,18 @@ export interface ChainVariant {
   readonly defaultRpcUrl: string;
   readonly nativeCurrency: string;
   readonly defaultCurrencies: readonly string[];
+  /** Base del explorador de la red (sin path final), ej. "https://sepolia.basescan.org". */
+  readonly explorerUrl: string;
+  /**
+   * USDC canónico de esta red cuando fue verificado on-chain (symbol/decimals).
+   * Si está ausente, el host debe pasar el token explícitamente.
+   */
+  readonly knownUsdc?: `0x${string}`;
+  /**
+   * Confirmaciones mínimas por defecto al verificar en esta red/variante.
+   * El host puede override con `minConfirmations` en `verifyPayment()`.
+   */
+  readonly defaultConfirmations: number;
 }
 
 export interface ChainDefinition {
@@ -31,6 +43,9 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
       defaultRpcUrl: "https://eth.llamarpc.com",
       nativeCurrency: "ETH",
       defaultCurrencies: ["USDC", "USDT", "ETH"],
+      explorerUrl: "https://etherscan.io",
+      knownUsdc: "0xA0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      defaultConfirmations: 2,
     },
     testnet: {
       name: "Sepolia",
@@ -38,6 +53,9 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
       defaultRpcUrl: "https://rpc.sepolia.org",
       nativeCurrency: "ETH",
       defaultCurrencies: ["USDC", "USDT", "ETH"],
+      explorerUrl: "https://sepolia.etherscan.io",
+      knownUsdc: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+      defaultConfirmations: 1,
     },
   },
   base: {
@@ -50,6 +68,9 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
       defaultRpcUrl: "https://mainnet.base.org",
       nativeCurrency: "ETH",
       defaultCurrencies: ["USDC", "ETH"],
+      explorerUrl: "https://basescan.org",
+      knownUsdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      defaultConfirmations: 1,
     },
     testnet: {
       name: "Base Sepolia",
@@ -57,6 +78,9 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
       defaultRpcUrl: "https://sepolia.base.org",
       nativeCurrency: "ETH",
       defaultCurrencies: ["USDC", "ETH"],
+      explorerUrl: "https://sepolia.basescan.org",
+      knownUsdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      defaultConfirmations: 1,
     },
   },
   polygon: {
@@ -69,6 +93,12 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
       defaultRpcUrl: "https://polygon-rpc.com",
       nativeCurrency: "POL",
       defaultCurrencies: ["USDC", "USDT"],
+      explorerUrl: "https://polygonscan.com",
+      // USDC nativo de Circle en Polygon. Verificación on-chain pendiente
+      // (RPC públicos inaccesibles desde el entorno de desarrollo); default
+      // aceptado por decisión del dueño, a validar con pruebas.
+      knownUsdc: "0x3c499c542cEF5E3811e1192ce708dCC503016b4b",
+      defaultConfirmations: 3,
     },
     testnet: {
       name: "Polygon Amoy",
@@ -76,10 +106,38 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
       defaultRpcUrl: "https://rpc-amoy.polygon.technology",
       nativeCurrency: "POL",
       defaultCurrencies: ["USDC", "USDT"],
+      explorerUrl: "https://amoy.polygonscan.com",
+      defaultConfirmations: 1,
     },
   },
 };
 
 export function isChainKey(value: string): value is ZeniChainKey {
   return (CHAIN_KEYS as readonly string[]).includes(value);
+}
+
+/** Variante (mainnet/testnet) de una red según el entorno activo. */
+export function getChainVariant(key: ZeniChainKey, isTestnet: boolean): ChainVariant {
+  const definition = CHAIN_DEFINITIONS[key];
+  return isTestnet ? definition.testnet : definition.mainnet;
+}
+
+/** URL de una transacción en el explorador de la red/entorno indicado. */
+export function explorerTxUrl(key: ZeniChainKey, isTestnet: boolean, txHash: string): string {
+  return `${getChainVariant(key, isTestnet).explorerUrl}/tx/${txHash}`;
+}
+
+/** URL de una dirección en el explorador de la red/entorno indicado. */
+export function explorerAddressUrl(key: ZeniChainKey, isTestnet: boolean, address: string): string {
+  return `${getChainVariant(key, isTestnet).explorerUrl}/address/${address}`;
+}
+
+/**
+ * USDC por defecto de la red/entorno, solo cuando el contrato fue verificado
+ * on-chain. `undefined` si la red aún no tiene uno verificado: en ese caso el
+ * host debe pasar `token` explícitamente al cobrar/verificar.
+ */
+export function getKnownUsdc(key: ZeniChainKey, isTestnet: boolean): ZeniTokenInfo | undefined {
+  const address = getChainVariant(key, isTestnet).knownUsdc;
+  return address === undefined ? undefined : { address, decimals: 6 };
 }
