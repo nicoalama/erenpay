@@ -46,7 +46,6 @@ const HASH = `0x${"b".repeat(64)}` as const;
 function makeConfig(overrides: Record<string, string> = {}): ErenConfig {
   return resolveConfigFromEnv({
     ERENPAY_ENV: "testnet",
-    ERENPAY_BASE_ENABLED: "true",
     ERENPAY_BASE_WALLET: WALLET,
     ERENPAY_BASE_RPC_URL: "https://rpc.example.com",
     ERENPAY_BASE_CURRENCIES: "USDC,ETH",
@@ -238,7 +237,6 @@ describe("preparePayment", () => {
 
     // En Polygon Amoy no hay USDC verificado: el token sigue siendo obligatorio.
     const polygonConfig = makeConfig({
-      ERENPAY_POLYGON_ENABLED: "true",
       ERENPAY_POLYGON_WALLET: WALLET,
       ERENPAY_POLYGON_RPC_URL: "https://rpc.example.com",
       ERENPAY_POLYGON_CURRENCIES: "USDC,POL",

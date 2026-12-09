@@ -13,7 +13,6 @@ const OTHER_WALLET = "0x2222222222222222222222222222222222222222";
 function baseEnv(overrides: Record<string, string | undefined> = {}) {
   return {
     ERENPAY_ENV: "testnet",
-    ERENPAY_BASE_ENABLED: "true",
     ERENPAY_BASE_WALLET: WALLET,
     ...overrides,
   };
@@ -79,11 +78,11 @@ describe("resolveConfigFromEnv: entorno", () => {
 
 describe("resolveConfigFromEnv: variables obligatorias", () => {
   it("falla si falta ERENPAY_ENV", () => {
-    expect(() => resolveConfigFromEnv({ ERENPAY_BASE_ENABLED: "true", ERENPAY_BASE_WALLET: WALLET }))
+    expect(() => resolveConfigFromEnv({ ERENPAY_BASE_WALLET: WALLET }))
       .toThrowError(ConfigNotFoundError);
 
     try {
-      resolveConfigFromEnv({ ERENPAY_BASE_ENABLED: "true", ERENPAY_BASE_WALLET: WALLET });
+      resolveConfigFromEnv({ ERENPAY_BASE_WALLET: WALLET });
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigNotFoundError);
       expect((error as ConfigNotFoundError).code).toBe("CONFIG_MISSING");
@@ -106,22 +105,22 @@ describe("resolveConfigFromEnv: variables obligatorias", () => {
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigNotFoundError);
       expect((error as ConfigNotFoundError).issues).toEqual([
-        "ERENPAY_ETHEREUM_ENABLED",
-        "ERENPAY_BASE_ENABLED",
-        "ERENPAY_POLYGON_ENABLED",
-        "ERENPAY_BSC_ENABLED",
+        "ERENPAY_ETHEREUM_WALLET",
+        "ERENPAY_BASE_WALLET",
+        "ERENPAY_POLYGON_WALLET",
+        "ERENPAY_BSC_WALLET",
       ]);
     }
   });
 
-  it("falla si una red habilitada no tiene wallet", () => {
-    try {
-      resolveConfigFromEnv({ ERENPAY_ENV: "testnet", ERENPAY_BASE_ENABLED: "true" });
-    } catch (error) {
-      expect(error).toBeInstanceOf(ConfigNotFoundError);
-      expect((error as ConfigNotFoundError).variable).toBe("ERENPAY_BASE_WALLET");
-      expect((error as ConfigNotFoundError).message).toContain("ERENPAY_BASE_WALLET");
-    }
+  it("una red sin wallet queda fuera sin romper si hay otra habilitada", () => {
+    const { config } = resolveConfigFromEnv({
+      ERENPAY_ENV: "testnet",
+      ERENPAY_ETHEREUM_WALLET: WALLET,
+    });
+
+    expect(config.enabledChains).toEqual(["ethereum"]);
+    expect(config.chains.base).toBeUndefined();
   });
 
   it("considera una wallet vacía como ausente", () => {
@@ -139,13 +138,10 @@ describe("resolveConfigFromEnv: variables obligatorias", () => {
     }
   });
 
-  it("rechaza un valor inválido en _ENABLED", () => {
-    try {
-      resolveConfigFromEnv(baseEnv({ ERENPAY_BASE_ENABLED: "yes" }));
-    } catch (error) {
-      expect(error).toBeInstanceOf(ConfigInvalidError);
-      expect((error as ConfigInvalidError).variable).toBe("ERENPAY_BASE_ENABLED");
-    }
+  it("ignora un _ENABLED legacy: manda la presencia de la wallet", () => {
+    const { config } = resolveConfigFromEnv(baseEnv({ ERENPAY_BASE_ENABLED: "false" }));
+
+    expect(config.enabledChains).toEqual(["base"]);
   });
 });
 
@@ -175,7 +171,6 @@ describe("resolveConfigFromEnv: valores opcionales", () => {
   it("usa la primera red habilitada como default", () => {
     const { config } = resolveConfigFromEnv(
       baseEnv({
-        ERENPAY_ETHEREUM_ENABLED: "true",
         ERENPAY_ETHEREUM_WALLET: OTHER_WALLET,
       }),
     );
@@ -187,7 +182,6 @@ describe("resolveConfigFromEnv: valores opcionales", () => {
   it("respeta ERENPAY_DEFAULT_CHAIN si está habilitada", () => {
     const { config } = resolveConfigFromEnv(
       baseEnv({
-        ERENPAY_ETHEREUM_ENABLED: "true",
         ERENPAY_ETHEREUM_WALLET: OTHER_WALLET,
         ERENPAY_DEFAULT_CHAIN: "base",
       }),

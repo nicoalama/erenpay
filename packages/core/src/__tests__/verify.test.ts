@@ -36,7 +36,6 @@ const USDC: ErenTokenInfo = { address: TOKEN, decimals: 6 };
 function makeConfig(): ErenConfig {
   return resolveConfigFromEnv({
     ERENPAY_ENV: "testnet",
-    ERENPAY_BASE_ENABLED: "true",
     ERENPAY_BASE_WALLET: WALLET,
     ERENPAY_BASE_RPC_URL: "https://rpc.example.com",
     ERENPAY_BASE_CURRENCIES: "USDC,ETH",
@@ -377,7 +376,6 @@ describe("verifyPayment", () => {
     // y la validación ocurre antes de tocar el RPC.
     const polygonConfig = resolveConfigFromEnv({
       ERENPAY_ENV: "testnet",
-      ERENPAY_POLYGON_ENABLED: "true",
       ERENPAY_POLYGON_WALLET: WALLET,
       ERENPAY_POLYGON_RPC_URL: "https://rpc.example.com",
       ERENPAY_POLYGON_CURRENCIES: "USDC,POL",
@@ -397,7 +395,6 @@ describe("verifyPayment", () => {
   it("Polygon Amoy: valida con el token explícito del host", async () => {
     const config = resolveConfigFromEnv({
       ERENPAY_ENV: "testnet",
-      ERENPAY_POLYGON_ENABLED: "true",
       ERENPAY_POLYGON_WALLET: WALLET,
       ERENPAY_POLYGON_RPC_URL: "https://rpc.example.com",
       ERENPAY_POLYGON_CURRENCIES: "USDC,POL",

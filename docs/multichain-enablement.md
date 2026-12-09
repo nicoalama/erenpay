@@ -37,8 +37,7 @@ Prefijo por red: `ERENPAY_ETHEREUM`, `ERENPAY_BASE`, `ERENPAY_POLYGON`.
 
 | Variable | Obligatoria | Notas |
 |---|---|---|
-| `ERENPAY_<RED>_ENABLED` | Sí, para usar la red | `true`/`false`; otro valor => error de configuración |
-| `ERENPAY_<RED>_WALLET` | Sí, si está habilitada | Dirección receptora; ausente o inválida => fail-fast al arrancar |
+| `ERENPAY_<RED>_WALLET` | Sí, para habilitar la red | Su presencia habilita la red (no hay flag por red); presente pero inválida => fail-fast al arrancar |
 | `ERENPAY_<RED>_RPC_URL` | No | Default público por red; usar uno dedicado (con API key) fuera de desarrollo local. La credencial nunca llega al browser |
 | `ERENPAY_<RED>_CURRENCIES` | No | Lista separada por comas; defaults por red si se omite |
 | `ERENPAY_DEFAULT_CHAIN` | No | Default: la primera red habilitada |
@@ -64,10 +63,10 @@ playground se configura con `NEXT_PUBLIC_ERENPAY_POLYGON_USDC_TOKEN`.
 | Familia | Redes | Firma | Verificación | `.env` |
 |---|---|---|---|---|
 | EVM | Ethereum, Base, Polygon, **BSC** (56/97) | Wallet del usuario (`0x…`) | `verifyPayment()` (charge/verify unificados) | `ERENPAY_<RED>_*` como siempre |
-| Solana | devnet/mainnet-beta | **Wallet del usuario** (Phantom/Solflare vía adapter del host, método A, #57) | Firma + estado `confirmed` (o `finalized`) + transferencia parseada a destino/monto | `ERENPAY_SOLANA_ENABLED/WALLET/RPC_URL/CURRENCIES` |
-| Tron | Nile/mainnet | **Wallet del usuario** (TronLink/TronWeb del host, #66) | txid + info de bloque: destino, monto, `receipt=SUCCESS`, confirmaciones | `ERENPAY_TRON_ENABLED/WALLET/NODE_URL/CURRENCIES` |
-| Bitcoin | testnet/mainnet | Wallet externa del pagador (QR BIP21); el SDK no firma | txid contra API Esplora: vout al destino, monto en sats, confirmaciones | `ERENPAY_BITCOIN_ENABLED/WALLET/EXPLORER_API_URL/CURRENCIES` |
-| Lightning | — | **Executor del host** (LND/LNbits): crea la invoice BOLT11 | Invoice liquidada + monto **neto** (msat→sats) contra el executor | `ERENPAY_LIGHTNING_ENABLED/CURRENCIES` + executor inyectado en código |
+| Solana | devnet/mainnet-beta | **Wallet del usuario** (Phantom/Solflare vía adapter del host, método A, #57) | Firma + estado `confirmed` (o `finalized`) + transferencia parseada a destino/monto | `ERENPAY_SOLANA_WALLET/RPC_URL/CURRENCIES` |
+| Tron | Nile/mainnet | **Wallet del usuario** (TronLink/TronWeb del host, #66) | txid + info de bloque: destino, monto, `receipt=SUCCESS`, confirmaciones | `ERENPAY_TRON_WALLET/NODE_URL/CURRENCIES` |
+| Bitcoin | testnet/mainnet | Wallet externa del pagador (QR BIP21); el SDK no firma | txid contra API Esplora: vout al destino, monto en sats, confirmaciones | `ERENPAY_BITCOIN_WALLET/EXPLORER_API_URL/CURRENCIES` |
+| Lightning | — | **Executor del host** (LND/LNbits): crea la invoice BOLT11 | Invoice liquidada + monto **neto** (msat→sats) contra el executor | `ERENPAY_LIGHTNING_CURRENCIES` + executor inyectado en código |
 
 Claves de custodia, una frase por familia: Solana/Tron — ErenPay nunca tiene la clave, firma la wallet del usuario. Bitcoin — el pagador firma en su wallet, ErenPay solo genera el pedido y verifica. Lightning — **ErenPay no custodia fondos ni claves: cobra contra el nodo del host y la liquidación se verifica contra ese mismo executor; sin executor no hay Lightning.**
 

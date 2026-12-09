@@ -20,15 +20,12 @@ function makeWallet(overrides: Partial<ErenWallet> = {}): ErenWallet {
 const MANAGED_KEYS = [
   "ERENPAY_ENV",
   "ERENPAY_DEFAULT_CHAIN",
-  "ERENPAY_ETHEREUM_ENABLED",
   "ERENPAY_ETHEREUM_WALLET",
   "ERENPAY_ETHEREUM_RPC_URL",
   "ERENPAY_ETHEREUM_CURRENCIES",
-  "ERENPAY_BASE_ENABLED",
   "ERENPAY_BASE_WALLET",
   "ERENPAY_BASE_RPC_URL",
   "ERENPAY_BASE_CURRENCIES",
-  "ERENPAY_POLYGON_ENABLED",
   "ERENPAY_POLYGON_WALLET",
   "ERENPAY_POLYGON_RPC_URL",
   "ERENPAY_POLYGON_CURRENCIES",
@@ -58,7 +55,6 @@ describe("createErenPay", () => {
   it("inicializa solo con Env Vars y expone la configuración validada", () => {
     setEnv({
       ERENPAY_ENV: "testnet",
-      ERENPAY_BASE_ENABLED: "true",
       ERENPAY_BASE_WALLET: WALLET,
       ERENPAY_BASE_RPC_URL: "https://rpc.example.com",
       ERENPAY_BASE_CURRENCIES: "USDC",
@@ -78,7 +74,6 @@ describe("createErenPay", () => {
   it("activa SAFE_MODE y emite advertencias cuando usa valores por defecto", () => {
     setEnv({
       ERENPAY_ENV: "prod",
-      ERENPAY_BASE_ENABLED: "true",
       ERENPAY_BASE_WALLET: WALLET,
     });
 
@@ -92,7 +87,7 @@ describe("createErenPay", () => {
   });
 
   it("no arranca si falta una variable crítica", () => {
-    setEnv({ ERENPAY_ENV: "testnet", ERENPAY_BASE_ENABLED: "true" });
+    setEnv({ ERENPAY_ENV: "testnet" });
 
     expect(() => createErenPay({ logger: { warn: vi.fn() } })).toThrowError(
       ConfigNotFoundError,
@@ -102,7 +97,6 @@ describe("createErenPay", () => {
   it("lanza al pedir una red no habilitada", () => {
     setEnv({
       ERENPAY_ENV: "testnet",
-      ERENPAY_BASE_ENABLED: "true",
       ERENPAY_BASE_WALLET: WALLET,
     });
 
@@ -113,14 +107,12 @@ describe("createErenPay", () => {
   it("reutiliza la configuración cacheada entre inicializaciones", () => {
     setEnv({
       ERENPAY_ENV: "testnet",
-      ERENPAY_BASE_ENABLED: "true",
       ERENPAY_BASE_WALLET: WALLET,
     });
     const first = createErenPay({ logger: { warn: vi.fn() } });
 
     setEnv({
       ERENPAY_ENV: "prod",
-      ERENPAY_BASE_ENABLED: "true",
       ERENPAY_BASE_WALLET: WALLET,
     });
     const second = createErenPay({ logger: { warn: vi.fn() } });
@@ -133,7 +125,6 @@ describe("createErenPay", () => {
   it("charge() envía una transferencia nativa y devuelve el resultado", async () => {
     setEnv({
       ERENPAY_ENV: "testnet",
-      ERENPAY_BASE_ENABLED: "true",
       ERENPAY_BASE_WALLET: WALLET,
     });
     const eren = createErenPay({ logger: { warn: vi.fn() } });
@@ -166,7 +157,6 @@ describe("createErenPay", () => {
   it("checkPaymentReadiness() reporta red incorrecta y saldo insuficiente", async () => {
     setEnv({
       ERENPAY_ENV: "testnet",
-      ERENPAY_BASE_ENABLED: "true",
       ERENPAY_BASE_WALLET: WALLET,
     });
     const eren = createErenPay({ logger: { warn: vi.fn() } });
@@ -195,7 +185,6 @@ describe("createErenPay", () => {
   it("charge() bloquea red incorrecta y saldo insuficiente antes de firmar", async () => {
     setEnv({
       ERENPAY_ENV: "testnet",
-      ERENPAY_BASE_ENABLED: "true",
       ERENPAY_BASE_WALLET: WALLET,
     });
     const eren = createErenPay({ logger: { warn: vi.fn() } });
@@ -222,7 +211,6 @@ describe("createErenPay", () => {
   it("generatePaymentRequest() crea el pedido QR sin wallet", () => {
     setEnv({
       ERENPAY_ENV: "testnet",
-      ERENPAY_BASE_ENABLED: "true",
       ERENPAY_BASE_WALLET: WALLET,
     });
     const eren = createErenPay({ logger: { warn: vi.fn() } });
@@ -240,7 +228,6 @@ describe("createErenPay", () => {
   it("verifyPayment() valida contra la cadena y comparte idempotencia", async () => {
     setEnv({
       ERENPAY_ENV: "testnet",
-      ERENPAY_BASE_ENABLED: "true",
       ERENPAY_BASE_WALLET: WALLET,
     });
     const eren = createErenPay({ logger: { warn: vi.fn() } });
@@ -276,7 +263,6 @@ describe("createErenPay", () => {
   it("suggestChainSwitch() devuelve los datos de la red configurada", () => {
     setEnv({
       ERENPAY_ENV: "testnet",
-      ERENPAY_BASE_ENABLED: "true",
       ERENPAY_BASE_WALLET: WALLET,
       ERENPAY_BASE_RPC_URL: "https://rpc.example.com",
     });
