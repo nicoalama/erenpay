@@ -40,7 +40,6 @@ npm install @erenpay/react   # opcional: hooks y componentes React
 
 ```env
 ERENPAY_ENV=testnet
-ERENPAY_BASE_ENABLED=true
 ERENPAY_BASE_WALLET=0xTuWalletReceptora
 ```
 
@@ -221,8 +220,7 @@ no lee variables por su cuenta.
 | --- | --- | --- |
 | `ERENPAY_ENV` | Sí | `testnet` o `prod` |
 | `ERENPAY_DEFAULT_CHAIN` | No | Red EVM por defecto (`ethereum`, `base`, `polygon` o `bsc`); debe estar habilitada |
-| `ERENPAY_<RED>_ENABLED` | Para habilitar | `true` o `false`; `createErenPay()` exige al menos una red EVM habilitada |
-| `ERENPAY_<RED>_WALLET` | Sí, si la red está habilitada (excepto Lightning) | Wallet receptora pública: EVM `0x…`, Solana base58, Tron `T…`, Bitcoin |
+| `ERENPAY_<RED>_WALLET` | Sí, para habilitar la red (excepto Lightning) | Su presencia habilita la red — no hay flag por red; `createErenPay()` exige al menos una wallet definida. Wallet receptora pública: EVM `0x…`, Solana base58, Tron `T…`, Bitcoin |
 | `ERENPAY_<RED>_RPC_URL` | No | RPC propio; si falta se usa uno público (solo desarrollo). En Tron se llama `ERENPAY_TRON_NODE_URL` y en Bitcoin `ERENPAY_BITCOIN_EXPLORER_API_URL` |
 | `ERENPAY_<RED>_CURRENCIES` | No | Lista separada por comas (ej. `USDC,ETH`); defaults por red si se omite |
 

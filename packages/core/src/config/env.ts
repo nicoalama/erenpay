@@ -50,23 +50,6 @@ function requireVar(env: EnvSource, name: string, hint?: string): string {
   return value;
 }
 
-function parseBoolean(env: EnvSource, name: string): boolean | undefined {
-  const value = readRaw(env, name)?.toLowerCase();
-  if (value === undefined) {
-    return undefined;
-  }
-  if (value === "true" || value === "1") {
-    return true;
-  }
-  if (value === "false" || value === "0") {
-    return false;
-  }
-  throw new ConfigInvalidError(
-    `Valor inválido para ${name}: "${value}". Usá "true" o "false".`,
-    { variable: name },
-  );
-}
-
 function parseList(env: EnvSource, name: string): readonly string[] | undefined {
   const value = readRaw(env, name);
   if (value === undefined) {
@@ -143,22 +126,16 @@ export function resolveConfigFromEnv(env: EnvSource): ResolvedConfig {
   for (const key of CHAIN_KEYS) {
     const definition = CHAIN_DEFINITIONS[key];
     const variant = isTestnet ? definition.testnet : definition.mainnet;
-    const enabled = parseBoolean(env, `${definition.envPrefix}_ENABLED`) ?? false;
-
-    if (!enabled) {
-      continue;
-    }
-
     const walletVar = `${definition.envPrefix}_WALLET`;
     const rpcVar = `${definition.envPrefix}_RPC_URL`;
     const currenciesVar = `${definition.envPrefix}_CURRENCIES`;
 
+    // Sin flag por red: la presencia de la wallet habilita la red. Para
+    // apagar una red se retira su wallet del entorno; el filtrado dinámico
+    // (usuario, monto, horario) es política del host vía feature flags.
     const walletRaw = readRaw(env, walletVar);
     if (walletRaw === undefined) {
-      throw new ConfigNotFoundError(
-        `La red ${definition.label} está habilitada (${definition.envPrefix}_ENABLED=true) pero falta ${walletVar}.`,
-        { variable: walletVar },
-      );
+      continue;
     }
     const wallet = parseWallet(walletVar, walletRaw);
 
@@ -202,10 +179,10 @@ export function resolveConfigFromEnv(env: EnvSource): ResolvedConfig {
   }
 
   if (enabledChains.length === 0) {
-    const prefixes = CHAIN_KEYS.map((key) => `${CHAIN_DEFINITIONS[key].envPrefix}_ENABLED`);
+    const walletVars = CHAIN_KEYS.map((key) => `${CHAIN_DEFINITIONS[key].envPrefix}_WALLET`);
     throw new ConfigNotFoundError(
-      `No hay ninguna red habilitada. Definí al menos una con ${prefixes.join(", ")} en "true".`,
-      { issues: prefixes },
+      `No hay ninguna red habilitada. Definí al menos la wallet de una red (${walletVars.join(", ")}).`,
+      { issues: walletVars },
     );
   }
 
@@ -220,7 +197,7 @@ export function resolveConfigFromEnv(env: EnvSource): ResolvedConfig {
     );
   } else if (!enabledChains.includes(defaultChainRaw)) {
     throw new ConfigInvalidError(
-      `ERENPAY_DEFAULT_CHAIN apunta a "${defaultChainRaw}", pero esa red no está habilitada (${CHAIN_DEFINITIONS[defaultChainRaw].envPrefix}_ENABLED).`,
+      `ERENPAY_DEFAULT_CHAIN apunta a "${defaultChainRaw}", pero esa red no está habilitada (falta ${CHAIN_DEFINITIONS[defaultChainRaw].envPrefix}_WALLET).`,
       { variable: "ERENPAY_DEFAULT_CHAIN" },
     );
   } else {

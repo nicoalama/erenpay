@@ -62,8 +62,8 @@ class ErenPayRuntime implements ErenPay {
     if (chain === undefined) {
       const definition = CHAIN_DEFINITIONS[key];
       throw new ConfigNotFoundError(
-        `La red ${definition.label} no está habilitada en el entorno "${this.config.environment}". Definí ${definition.envPrefix}_ENABLED=true y ${definition.envPrefix}_WALLET.`,
-        { variable: `${definition.envPrefix}_ENABLED` },
+        `La red ${definition.label} no está habilitada en el entorno "${this.config.environment}". Definí ${definition.envPrefix}_WALLET.`,
+        { variable: `${definition.envPrefix}_WALLET` },
       );
     }
     return chain;

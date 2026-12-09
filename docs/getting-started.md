@@ -54,7 +54,6 @@ ERENPAY_ENV=testnet
 ERENPAY_DEFAULT_CHAIN=base
 
 # Base Sepolia en testnet; Base mainnet en prod.
-ERENPAY_BASE_ENABLED=true
 ERENPAY_BASE_WALLET=0xTuWalletReceptoraDePrueba
 ERENPAY_BASE_RPC_URL=https://sepolia.base.org
 ERENPAY_BASE_CURRENCIES=USDC,ETH
@@ -66,8 +65,7 @@ ERENPAY_BASE_CURRENCIES=USDC,ETH
 | --- | --- | --- |
 | `ERENPAY_ENV` | Sí | `testnet` o `prod`. Cambia las redes y activa el badge de prueba. |
 | `ERENPAY_DEFAULT_CHAIN` | No | Red usada si el checkout no recibe `network`. |
-| `ERENPAY_<RED>_ENABLED` | Sí, por red | `true` para habilitar Ethereum, Base o Polygon. |
-| `ERENPAY_<RED>_WALLET` | Sí, si la red está habilitada | Wallet que recibe los fondos. |
+| `ERENPAY_<RED>_WALLET` | Sí, para habilitar la red | Su presencia habilita la red — no hay flag por red. Wallet que recibe los fondos. |
 | `ERENPAY_<RED>_RPC_URL` | No | RPC HTTPS propio. Si falta, se usa el público por defecto. |
 | `ERENPAY_<RED>_CURRENCIES` | No | Lista separada por comas, por ejemplo `USDC,ETH`. |
 
@@ -299,7 +297,7 @@ exacto: el gas se paga aparte en moneda nativa, así que el monto en token llega
 ## 6. Probar un cobro en testnet
 
 1. Conseguí ETH de prueba en Base Sepolia (faucet de Base o Alchemy).
-2. Configurá `ERENPAY_ENV=testnet` y `ERENPAY_BASE_ENABLED=true`.
+2. Configurá `ERENPAY_ENV=testnet` y definí `ERENPAY_BASE_WALLET`.
 3. Arrancá la app con `pnpm dev` o `npm run dev`.
 4. Abrí la página de checkout.
 5. Verificá que el badge diga `TESTNET`.
@@ -311,7 +309,7 @@ Si el cobro falla, revisá esta tabla:
 | Síntoma | Causa probable | Solución |
 | --- | --- | --- |
 | `Falta la variable de entorno ERENPAY_ENV` | No se cargó el `.env` | Copiá `.env.example` a `.env.local` y reiniciá. |
-| `La red X no está habilitada` | Falta `_ENABLED=true` o `_WALLET` | Completá ambas variables y redeploy. |
+| `La red X no está habilitada` | Falta definir `ERENPAY_<RED>_WALLET` | Definí la wallet de la red y redeploy. |
 | `ChainMismatchError` | La wallet está en otra red | Cambiá la red en la wallet o usá `suggestChainSwitch()`. |
 | `InsufficientFundsError` | Saldo menor al monto + gas | Pedí más fondos de prueba. |
 | `UserRejectionError` | El usuario canceló la firma | Mostrá un botón de reintento. |

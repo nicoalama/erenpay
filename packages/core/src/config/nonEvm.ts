@@ -3,9 +3,11 @@ import type { EnvSource } from "./env";
 
 /**
  * Configuración de las familias no-EVM (#57 Solana, #66 Tron, #58 Bitcoin/
- * Lightning). Cada familia se habilita con su bloque `ERENPAY_<RED>_*`, igual
- * que las EVM: la red la declara el `.env`, nunca el checkout. La clave
- * privada jamás pasa por acá: solo dirección pública receptora y endpoint.
+ * Lightning). Cada familia se habilita con la presencia de su wallet
+ * `ERENPAY_<RED>_WALLET` en el bloque `ERENPAY_<RED>_*`, igual que las EVM
+ * (Lightning, sin wallet, se habilita declarando sus monedas): la red la
+ * declara el `.env`, nunca el checkout. La clave privada jamás pasa por acá:
+ * solo dirección pública receptora y endpoint.
  */
 
 export type SolanaCluster = "devnet" | "mainnet-beta";
@@ -59,18 +61,16 @@ function read(env: EnvSource, name: string): string | undefined {
   return v === undefined || v.length === 0 ? undefined : v;
 }
 
-function enabled(env: EnvSource, prefix: string): boolean {
-  const raw = read(env, `${prefix}_ENABLED`)?.toLowerCase();
-  if (raw === undefined || raw === "false" || raw === "0") return false;
-  if (raw === "true" || raw === "1") return true;
-  throw new ConfigInvalidError(`Valor inválido para ${prefix}_ENABLED: "${raw}". Usá "true" o "false".`, { variable: `${prefix}_ENABLED` });
+/** Sin flag por red: la presencia de la wallet habilita la familia. */
+function hasWallet(env: EnvSource, prefix: string): boolean {
+  return read(env, `${prefix}_WALLET`) !== undefined;
 }
 
 function requireWallet(env: EnvSource, prefix: string, pattern: RegExp, hint: string): string {
   const name = `${prefix}_WALLET`;
   const value = read(env, name);
   if (value === undefined) {
-    throw new ConfigNotFoundError(`La red está habilitada (${prefix}_ENABLED=true) pero falta ${name}.`, { variable: name });
+    throw new ConfigNotFoundError(`Falta ${name}.`, { variable: name });
   }
   if (!pattern.test(value)) {
     throw new ConfigInvalidError(`Dirección inválida en ${name}: "${value}". ${hint}`, { variable: name });
@@ -98,9 +98,9 @@ function url(env: EnvSource, prefix: string, suffix: string, fallback: string): 
   }
 }
 
-/** Solana: testnet => devnet, prod => mainnet-beta. Devuelve undefined si no está habilitada. */
+/** Solana: testnet => devnet, prod => mainnet-beta. Devuelve undefined si no hay wallet. */
 export function resolveSolanaConfigFromEnv(env: EnvSource, isTestnet: boolean): SolanaConfig | undefined {
-  if (!enabled(env, "ERENPAY_SOLANA")) return undefined;
+  if (!hasWallet(env, "ERENPAY_SOLANA")) return undefined;
   const cluster: SolanaCluster = isTestnet ? "devnet" : "mainnet-beta";
   return {
     network: "solana",
@@ -114,7 +114,7 @@ export function resolveSolanaConfigFromEnv(env: EnvSource, isTestnet: boolean): 
 
 /** Tron: testnet => Nile, prod => mainnet. */
 export function resolveTronConfigFromEnv(env: EnvSource, isTestnet: boolean): TronConfig | undefined {
-  if (!enabled(env, "ERENPAY_TRON")) return undefined;
+  if (!hasWallet(env, "ERENPAY_TRON")) return undefined;
   return {
     network: "tron",
     tronNetwork: isTestnet ? "nile" : "mainnet",
@@ -127,7 +127,7 @@ export function resolveTronConfigFromEnv(env: EnvSource, isTestnet: boolean): Tr
 
 /** Bitcoin on-chain: testnet => signet/testnet vía Esplora testnet. */
 export function resolveBitcoinConfigFromEnv(env: EnvSource, isTestnet: boolean): BitcoinConfig | undefined {
-  if (!enabled(env, "ERENPAY_BITCOIN")) return undefined;
+  if (!hasWallet(env, "ERENPAY_BITCOIN")) return undefined;
   return {
     network: "bitcoin",
     bitcoinNetwork: isTestnet ? "testnet" : "mainnet",
@@ -138,9 +138,9 @@ export function resolveBitcoinConfigFromEnv(env: EnvSource, isTestnet: boolean):
   };
 }
 
-/** Lightning: solo habilitación + monedas; el executor lo inyecta el host en código. */
+/** Lightning: sin wallet en `.env`; se habilita declarando `ERENPAY_LIGHTNING_CURRENCIES`. El executor lo inyecta el host en código. */
 export function resolveLightningConfigFromEnv(env: EnvSource): LightningConfig | undefined {
-  if (!enabled(env, "ERENPAY_LIGHTNING")) return undefined;
+  if (read(env, "ERENPAY_LIGHTNING_CURRENCIES") === undefined) return undefined;
   return { network: "lightning", currencies: currencies(env, "ERENPAY_LIGHTNING", ["BTC"]) };
 }
 

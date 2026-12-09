@@ -19,13 +19,13 @@ npm install @erenpay/core @erenpay/react
 
 ```env
 ERENPAY_ENV=testnet
-ERENPAY_BASE_ENABLED=true
 ERENPAY_BASE_WALLET=0xYourReceivingWallet
 ```
 
 `ERENPAY_ENV` (`testnet` | `prod`) is always required and applies to every
-family. Per enabled network, `_ENABLED` + `_WALLET` are required (except
-Lightning, `_ENABLED` only); endpoint and `_CURRENCIES` are optional. The
+family. Per enabled network, `_WALLET` is required — its presence enables
+the network (except Lightning, enabled by declaring
+`ERENPAY_LIGHTNING_CURRENCIES`); endpoint and `_CURRENCIES` are optional. The
 full table per family (EVM, Solana, Tron, Bitcoin, Lightning) is in the
 [`@erenpay/core`](https://www.npmjs.com/package/@erenpay/core#environment-variables)
 README. Always start on **testnet**.

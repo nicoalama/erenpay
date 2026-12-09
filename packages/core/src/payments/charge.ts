@@ -55,7 +55,7 @@ export function requireChain(
   if (chain === undefined) {
     throw new ConfigNotFoundError(
       `La red "${network}" no está habilitada en el entorno "${config.environment}".`,
-      { variable: `ERENPAY_${network.toUpperCase()}_ENABLED` },
+      { variable: `ERENPAY_${network.toUpperCase()}_WALLET` },
     );
   }
   return chain;

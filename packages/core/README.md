@@ -25,7 +25,6 @@ npm install @erenpay/core
 
 ```env
 ERENPAY_ENV=testnet
-ERENPAY_BASE_ENABLED=true
 ERENPAY_BASE_WALLET=0xYourReceivingWallet
 ```
 
@@ -129,8 +128,9 @@ await lightning.createPaymentRequest({ amount: "0.001", memo: "Order 123" });
 ## Environment variables
 
 One `ERENPAY_<NETWORK>_*` block per network/family. General rule: per
-enabled network, `_ENABLED` + `_WALLET` are required (except Lightning,
-`_ENABLED` only); the endpoint and `_CURRENCIES` are optional. Everything
+enabled network, `_WALLET` is required — its presence enables the network
+(except Lightning, enabled by declaring `ERENPAY_LIGHTNING_CURRENCIES`);
+the endpoint and `_CURRENCIES` are optional. Everything
 else — the signing wallet, token mint/contract and decimals, the LNbits
 executor — lives in code or in the charge, **never in `.env`** (and no
 private key, ever).
@@ -139,37 +139,32 @@ private key, ever).
 |---|---|---|
 | `ERENPAY_ENV` | **Yes, always** | `testnet` or `prod`; selects the environment for **all** families (there is no per-network switch) |
 | `ERENPAY_DEFAULT_CHAIN` | No | Default EVM network when a charge does not specify one; must be enabled |
-| `ERENPAY_<NETWORK>_ENABLED` | To use the network | `true`/`false`. `createErenPay()` requires at least one enabled EVM network |
-| `ERENPAY_<NETWORK>_WALLET` | Yes, if enabled (except Lightning) | Public receiving address: EVM `0x…`, Solana base58, Tron `T…`, Bitcoin |
+| `ERENPAY_<NETWORK>_WALLET` | Yes, to enable the network (except Lightning) | Its presence enables the network — there is no per-network flag; `createErenPay()` requires at least one defined wallet. Public receiving address: EVM `0x…`, Solana base58, Tron `T…`, Bitcoin |
 | `ERENPAY_<NETWORK>_RPC_URL` | No | Your own endpoint; if omitted, the network's public default is used (development only) |
 | `ERENPAY_<NETWORK>_CURRENCIES` | No | Comma-separated list; per-network defaults if omitted |
 
 The endpoint name changes per family: `_RPC_URL` on EVM and Solana,
 `ERENPAY_TRON_NODE_URL` on Tron, `ERENPAY_BITCOIN_EXPLORER_API_URL` on
 Bitcoin. Lightning carries no wallet in `.env`: only
-`ERENPAY_LIGHTNING_ENABLED` (plus optional `_CURRENCIES`) and the executor
+`ERENPAY_LIGHTNING_CURRENCIES` and the executor
 injected in code.
 
 ```env
 # Solana (testnet = devnet)
-ERENPAY_SOLANA_ENABLED=true
 ERENPAY_SOLANA_WALLET=YourPublicBase58Address
 ERENPAY_SOLANA_RPC_URL=https://api.devnet.solana.com
 ERENPAY_SOLANA_CURRENCIES=SOL,USDC
 
 # Tron (testnet = Nile)
-ERENPAY_TRON_ENABLED=true
 ERENPAY_TRON_WALLET=YourT...Address
 ERENPAY_TRON_NODE_URL=https://nile.trongrid.io
 ERENPAY_TRON_CURRENCIES=TRX,USDT
 
 # Bitcoin (testnet)
-ERENPAY_BITCOIN_ENABLED=true
 ERENPAY_BITCOIN_WALLET=bc1...
 ERENPAY_BITCOIN_EXPLORER_API_URL=https://blockstream.info/testnet/api
 
 # Lightning (no wallet in .env: charges against the host's node/LNbits)
-ERENPAY_LIGHTNING_ENABLED=true
 ERENPAY_LIGHTNING_CURRENCIES=BTC
 ```
 

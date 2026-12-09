@@ -30,7 +30,6 @@ describe("BSC built-in (#65)", () => {
   it("se habilita solo con ERENPAY_BSC_* en testnet", () => {
     const { config } = resolveConfigFromEnv({
       ERENPAY_ENV: "testnet",
-      ERENPAY_BSC_ENABLED: "true",
       ERENPAY_BSC_WALLET: WALLET_0X,
     });
     expect(config.enabledChains).toEqual(["bsc"]);
@@ -46,7 +45,7 @@ describe("BSC built-in (#65)", () => {
 describe("envs no-EVM", () => {
   it("Solana devnet en testnet con wallet base58", () => {
     const cfg = resolveSolanaConfigFromEnv(
-      { ERENPAY_SOLANA_ENABLED: "true", ERENPAY_SOLANA_WALLET: SOL_WALLET },
+      { ERENPAY_SOLANA_WALLET: SOL_WALLET },
       true,
     );
     expect(cfg?.cluster).toBe("devnet");
@@ -55,27 +54,27 @@ describe("envs no-EVM", () => {
 
   it("Solana rechaza wallet 0x EVM", () => {
     expect(() =>
-      resolveSolanaConfigFromEnv({ ERENPAY_SOLANA_ENABLED: "true", ERENPAY_SOLANA_WALLET: WALLET_0X }, true),
+      resolveSolanaConfigFromEnv({ ERENPAY_SOLANA_WALLET: WALLET_0X }, true),
     ).toThrow(/base58/);
   });
 
   it("Tron Nile en testnet y exige dirección T…", () => {
-    const cfg = resolveTronConfigFromEnv({ ERENPAY_TRON_ENABLED: "true", ERENPAY_TRON_WALLET: TRON_WALLET }, true);
+    const cfg = resolveTronConfigFromEnv({ ERENPAY_TRON_WALLET: TRON_WALLET }, true);
     expect(cfg?.tronNetwork).toBe("nile");
     expect(() =>
-      resolveTronConfigFromEnv({ ERENPAY_TRON_ENABLED: "true", ERENPAY_TRON_WALLET: SOL_WALLET }, true),
+      resolveTronConfigFromEnv({ ERENPAY_TRON_WALLET: SOL_WALLET }, true),
     ).toThrow(/Tron/);
   });
 
   it("Bitcoin y Lightning", () => {
-    expect(resolveBitcoinConfigFromEnv({ ERENPAY_BITCOIN_ENABLED: "true", ERENPAY_BITCOIN_WALLET: BTC_WALLET }, true)?.bitcoinNetwork).toBe("testnet");
-    expect(resolveLightningConfigFromEnv({ ERENPAY_LIGHTNING_ENABLED: "true" })?.currencies).toEqual(["BTC"]);
+    expect(resolveBitcoinConfigFromEnv({ ERENPAY_BITCOIN_WALLET: BTC_WALLET }, true)?.bitcoinNetwork).toBe("testnet");
+    expect(resolveLightningConfigFromEnv({ ERENPAY_LIGHTNING_CURRENCIES: "BTC" })?.currencies).toEqual(["BTC"]);
     expect(resolveLightningConfigFromEnv({})).toBeUndefined();
   });
 });
 
 describe("Solana (#57, método A)", () => {
-  const config = resolveSolanaConfigFromEnv({ ERENPAY_SOLANA_ENABLED: "true", ERENPAY_SOLANA_WALLET: SOL_WALLET }, true)!;
+  const config = resolveSolanaConfigFromEnv({ ERENPAY_SOLANA_WALLET: SOL_WALLET }, true)!;
   const wallet = {
     getAddress: vi.fn(async () => "Sender111111111111111111111111111111111"),
     signAndSendTransaction: vi.fn(async (_payload: unknown) => "5".repeat(64)),
@@ -126,7 +125,7 @@ describe("Solana (#57, método A)", () => {
 });
 
 describe("Tron (#66)", () => {
-  const config = resolveTronConfigFromEnv({ ERENPAY_TRON_ENABLED: "true", ERENPAY_TRON_WALLET: TRON_WALLET }, true)!;
+  const config = resolveTronConfigFromEnv({ ERENPAY_TRON_WALLET: TRON_WALLET }, true)!;
   const wallet = {
     getAddress: vi.fn(async () => TRON_WALLET),
     signTransaction: vi.fn(async (_payload: unknown) => "ab".repeat(32)),
@@ -171,7 +170,7 @@ describe("Tron (#66)", () => {
 });
 
 describe("Bitcoin on-chain (#58)", () => {
-  const config = resolveBitcoinConfigFromEnv({ ERENPAY_BITCOIN_ENABLED: "true", ERENPAY_BITCOIN_WALLET: BTC_WALLET }, true)!;
+  const config = resolveBitcoinConfigFromEnv({ ERENPAY_BITCOIN_WALLET: BTC_WALLET }, true)!;
 
   it("BIP21 con monto exacto en BTC (8 decimales)", () => {
     const adapter = new BitcoinAdapter(config);
@@ -198,7 +197,7 @@ describe("Bitcoin on-chain (#58)", () => {
 });
 
 describe("Lightning (#58)", () => {
-  const config = resolveLightningConfigFromEnv({ ERENPAY_LIGHTNING_ENABLED: "true" })!;
+  const config = resolveLightningConfigFromEnv({ ERENPAY_LIGHTNING_CURRENCIES: "BTC" })!;
   const executor = {
     createInvoice: vi.fn(async (i: { amountSats: bigint }) => ({ invoice: "lnbc10u1...", paymentHash: "hash123", amountSats: i.amountSats })),
     lookupInvoice: vi.fn(async () => ({ settled: true, amountMsat: 100_000_000n })),
