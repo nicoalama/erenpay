@@ -1,23 +1,23 @@
 import type { CSSProperties } from "react";
-import type { ZeniEnvironment } from "@zenipay/core";
+import type { ErenEnvironment } from "@erenpay/core";
 
-export interface ZeniEnvironmentBadgeLabels {
+export interface ErenEnvironmentBadgeLabels {
   readonly dev: string;
   readonly testnet: string;
   readonly prod: string;
 }
 
-export interface ZeniEnvironmentBadgeProps {
+export interface ErenEnvironmentBadgeProps {
   /** `dev` se acepta por compatibilidad con hosts que aún lo pasan; el core solo emite testnet/prod. */
-  readonly environment: ZeniEnvironment | "dev";
+  readonly environment: ErenEnvironment | "dev";
   /** Si se omite, se deriva del entorno: dev y testnet son redes de prueba. */
   readonly isTestnet?: boolean;
-  readonly labels?: Partial<ZeniEnvironmentBadgeLabels>;
+  readonly labels?: Partial<ErenEnvironmentBadgeLabels>;
   readonly className?: string;
   readonly style?: CSSProperties;
 }
 
-const DEFAULT_LABELS: ZeniEnvironmentBadgeLabels = {
+const DEFAULT_LABELS: ErenEnvironmentBadgeLabels = {
   dev: "DEV MODE · Transacciones de prueba",
   testnet: "TESTNET · Transacciones de prueba",
   prod: "Producción",
@@ -53,7 +53,7 @@ const PROD_STYLE: CSSProperties = {
  * un ícono; en producción queda neutro. No lee configuración por su cuenta:
  * recibe el entorno ya validado por `getConfig()`.
  */
-export function ZeniEnvironmentBadge(props: ZeniEnvironmentBadgeProps) {
+export function ErenEnvironmentBadge(props: ErenEnvironmentBadgeProps) {
   const labels = { ...DEFAULT_LABELS, ...props.labels };
   const isTestnet = props.isTestnet ?? props.environment !== "prod";
   const label = labels[props.environment];
@@ -62,8 +62,8 @@ export function ZeniEnvironmentBadge(props: ZeniEnvironmentBadgeProps) {
     <div
       role="status"
       aria-label={isTestnet ? `Ambiente de prueba: ${label}` : `Ambiente: ${label}`}
-      data-zeni-environment={props.environment}
-      data-zeni-risk={isTestnet ? "true" : "false"}
+      data-eren-environment={props.environment}
+      data-eren-risk={isTestnet ? "true" : "false"}
       className={props.className}
       style={{ ...(isTestnet ? TESTNET_STYLE : PROD_STYLE), ...props.style }}
     >

@@ -1,5 +1,5 @@
-export { createZeniPay } from "./createZeniPay";
-export type { CreateZeniPayOptions } from "./createZeniPay";
+export { createErenPay } from "./createErenPay";
+export type { CreateErenPayOptions } from "./createErenPay";
 
 export {
   getConfig,
@@ -23,10 +23,10 @@ export type { ChainDefinition, ChainVariant } from "./config/chains";
 export {
   ConfigInvalidError,
   ConfigNotFoundError,
-  ZeniConfigError,
-  ZeniNotImplementedError,
+  ErenConfigError,
+  ErenNotImplementedError,
 } from "./config/errors";
-export type { ZeniConfigErrorCode, ZeniConfigErrorOptions } from "./config/errors";
+export type { ErenConfigErrorCode, ErenConfigErrorOptions } from "./config/errors";
 
 export { parseAmount, formatAmount } from "./payments/amount";
 export {
@@ -70,10 +70,10 @@ export {
   UnknownWalletError,
   UnsupportedCurrencyError,
   UserRejectionError,
-  ZeniError,
+  ErenError,
   mapWalletError,
 } from "./payments/errors";
-export type { ZeniErrorCode, ZeniErrorType } from "./payments/errors";
+export type { ErenErrorCode, ErenErrorType } from "./payments/errors";
 
 export type * from "./types";
 

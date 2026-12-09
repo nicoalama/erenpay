@@ -3,7 +3,7 @@ import type { EnvSource } from "./env";
 
 /**
  * Configuración de las familias no-EVM (#57 Solana, #66 Tron, #58 Bitcoin/
- * Lightning). Cada familia se habilita con su bloque `ZENIPAY_<RED>_*`, igual
+ * Lightning). Cada familia se habilita con su bloque `ERENPAY_<RED>_*`, igual
  * que las EVM: la red la declara el `.env`, nunca el checkout. La clave
  * privada jamás pasa por acá: solo dirección pública receptora y endpoint.
  */
@@ -100,48 +100,48 @@ function url(env: EnvSource, prefix: string, suffix: string, fallback: string): 
 
 /** Solana: testnet => devnet, prod => mainnet-beta. Devuelve undefined si no está habilitada. */
 export function resolveSolanaConfigFromEnv(env: EnvSource, isTestnet: boolean): SolanaConfig | undefined {
-  if (!enabled(env, "ZENIPAY_SOLANA")) return undefined;
+  if (!enabled(env, "ERENPAY_SOLANA")) return undefined;
   const cluster: SolanaCluster = isTestnet ? "devnet" : "mainnet-beta";
   return {
     network: "solana",
     cluster,
-    rpcUrl: url(env, "ZENIPAY_SOLANA", "RPC_URL", isTestnet ? "https://api.devnet.solana.com" : "https://api.mainnet-beta.solana.com"),
-    wallet: requireWallet(env, "ZENIPAY_SOLANA", BASE58_ADDRESS, "Debe ser una dirección pública base58 de Solana (32–44 caracteres)."),
-    currencies: currencies(env, "ZENIPAY_SOLANA", ["SOL", "USDC"]),
+    rpcUrl: url(env, "ERENPAY_SOLANA", "RPC_URL", isTestnet ? "https://api.devnet.solana.com" : "https://api.mainnet-beta.solana.com"),
+    wallet: requireWallet(env, "ERENPAY_SOLANA", BASE58_ADDRESS, "Debe ser una dirección pública base58 de Solana (32–44 caracteres)."),
+    currencies: currencies(env, "ERENPAY_SOLANA", ["SOL", "USDC"]),
     explorerUrl: isTestnet ? "https://devnet.explorer.solana.com" : "https://explorer.solana.com",
   };
 }
 
 /** Tron: testnet => Nile, prod => mainnet. */
 export function resolveTronConfigFromEnv(env: EnvSource, isTestnet: boolean): TronConfig | undefined {
-  if (!enabled(env, "ZENIPAY_TRON")) return undefined;
+  if (!enabled(env, "ERENPAY_TRON")) return undefined;
   return {
     network: "tron",
     tronNetwork: isTestnet ? "nile" : "mainnet",
-    nodeUrl: url(env, "ZENIPAY_TRON", "NODE_URL", isTestnet ? "https://nile.trongrid.io" : "https://api.trongrid.io"),
-    wallet: requireWallet(env, "ZENIPAY_TRON", TRON_ADDRESS, "Debe ser una dirección Tron (empieza con T, base58)."),
-    currencies: currencies(env, "ZENIPAY_TRON", ["TRX", "USDT"]),
+    nodeUrl: url(env, "ERENPAY_TRON", "NODE_URL", isTestnet ? "https://nile.trongrid.io" : "https://api.trongrid.io"),
+    wallet: requireWallet(env, "ERENPAY_TRON", TRON_ADDRESS, "Debe ser una dirección Tron (empieza con T, base58)."),
+    currencies: currencies(env, "ERENPAY_TRON", ["TRX", "USDT"]),
     explorerUrl: isTestnet ? "https://nile.tronscan.org" : "https://tronscan.org",
   };
 }
 
 /** Bitcoin on-chain: testnet => signet/testnet vía Esplora testnet. */
 export function resolveBitcoinConfigFromEnv(env: EnvSource, isTestnet: boolean): BitcoinConfig | undefined {
-  if (!enabled(env, "ZENIPAY_BITCOIN")) return undefined;
+  if (!enabled(env, "ERENPAY_BITCOIN")) return undefined;
   return {
     network: "bitcoin",
     bitcoinNetwork: isTestnet ? "testnet" : "mainnet",
-    explorerApiUrl: url(env, "ZENIPAY_BITCOIN", "EXPLORER_API_URL", isTestnet ? "https://blockstream.info/testnet/api" : "https://blockstream.info/api"),
-    wallet: requireWallet(env, "ZENIPAY_BITCOIN", BITCOIN_ADDRESS, "Debe ser una dirección Bitcoin (legacy, SegWit o bc1…)."),
-    currencies: currencies(env, "ZENIPAY_BITCOIN", ["BTC"]),
+    explorerApiUrl: url(env, "ERENPAY_BITCOIN", "EXPLORER_API_URL", isTestnet ? "https://blockstream.info/testnet/api" : "https://blockstream.info/api"),
+    wallet: requireWallet(env, "ERENPAY_BITCOIN", BITCOIN_ADDRESS, "Debe ser una dirección Bitcoin (legacy, SegWit o bc1…)."),
+    currencies: currencies(env, "ERENPAY_BITCOIN", ["BTC"]),
     explorerUrl: isTestnet ? "https://blockstream.info/testnet" : "https://blockstream.info",
   };
 }
 
 /** Lightning: solo habilitación + monedas; el executor lo inyecta el host en código. */
 export function resolveLightningConfigFromEnv(env: EnvSource): LightningConfig | undefined {
-  if (!enabled(env, "ZENIPAY_LIGHTNING")) return undefined;
-  return { network: "lightning", currencies: currencies(env, "ZENIPAY_LIGHTNING", ["BTC"]) };
+  if (!enabled(env, "ERENPAY_LIGHTNING")) return undefined;
+  return { network: "lightning", currencies: currencies(env, "ERENPAY_LIGHTNING", ["BTC"]) };
 }
 
 export function solanaExplorerTxUrl(config: SolanaConfig, signature: string): string {

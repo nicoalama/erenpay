@@ -1,11 +1,11 @@
 # Guía de integración: de 0 a cobrar en 5 minutos
 
-ZeniPay es un motor de cobros cripto **non-custodial** para apps React/Next.js.
-La app host define el monto y ZeniPay prepara la transacción; la wallet del
+ErenPay es un motor de cobros cripto **non-custodial** para apps React/Next.js.
+La app host define el monto y ErenPay prepara la transacción; la wallet del
 pagador firma y envía los fondos directo a la wallet receptora. No hay custodia,
 no hay servidor central y no hay panel de administración.
 
-Toda la configuración se define con **variables de entorno** (`ZENIPAY_*`) y se
+Toda la configuración se define con **variables de entorno** (`ERENPAY_*`) y se
 lee una sola vez al inicializar. Cambiar una variable requiere **redeploy** o
 reinicio del proceso.
 
@@ -27,18 +27,18 @@ reinicio del proceso.
 Dentro de este monorepo usá los paquetes locales:
 
 ```bash
-pnpm add @zenipay/core@workspace:* @zenipay/react@workspace:*
+pnpm add @erenpay/core@workspace:* @erenpay/react@workspace:*
 ```
 
 Cuando los paquetes estén publicados en npm:
 
 ```bash
-npm install @zenipay/core @zenipay/react
+npm install @erenpay/core @erenpay/react
 ```
 
-`@zenipay/core` contiene el core (configuración, cobro, QR y verificación).
-`@zenipay/react` contiene los hooks y componentes (`useZeniCharge`,
-`<ZeniCheckout />`, `<ZeniQRHost />` y el badge de ambiente).
+`@erenpay/core` contiene el core (configuración, cobro, QR y verificación).
+`@erenpay/react` contiene los hooks y componentes (`useErenCharge`,
+`<ErenCheckout />`, `<ErenQRHost />` y el badge de ambiente).
 
 ---
 
@@ -48,53 +48,53 @@ Creá un `.env.local` en la raíz de tu app Next.js:
 
 ```env
 # testnet | prod
-ZENIPAY_ENV=testnet
+ERENPAY_ENV=testnet
 
 # Red que se usa cuando el host no especifica otra.
-ZENIPAY_DEFAULT_CHAIN=base
+ERENPAY_DEFAULT_CHAIN=base
 
 # Base Sepolia en testnet; Base mainnet en prod.
-ZENIPAY_BASE_ENABLED=true
-ZENIPAY_BASE_WALLET=0xTuWalletReceptoraDePrueba
-ZENIPAY_BASE_RPC_URL=https://sepolia.base.org
-ZENIPAY_BASE_CURRENCIES=USDC,ETH
+ERENPAY_BASE_ENABLED=true
+ERENPAY_BASE_WALLET=0xTuWalletReceptoraDePrueba
+ERENPAY_BASE_RPC_URL=https://sepolia.base.org
+ERENPAY_BASE_CURRENCIES=USDC,ETH
 ```
 
 ### Variables principales
 
 | Variable | Obligatoria | Qué define |
 | --- | --- | --- |
-| `ZENIPAY_ENV` | Sí | `testnet` o `prod`. Cambia las redes y activa el badge de prueba. |
-| `ZENIPAY_DEFAULT_CHAIN` | No | Red usada si el checkout no recibe `network`. |
-| `ZENIPAY_<RED>_ENABLED` | Sí, por red | `true` para habilitar Ethereum, Base o Polygon. |
-| `ZENIPAY_<RED>_WALLET` | Sí, si la red está habilitada | Wallet que recibe los fondos. |
-| `ZENIPAY_<RED>_RPC_URL` | No | RPC HTTPS propio. Si falta, se usa el público por defecto. |
-| `ZENIPAY_<RED>_CURRENCIES` | No | Lista separada por comas, por ejemplo `USDC,ETH`. |
+| `ERENPAY_ENV` | Sí | `testnet` o `prod`. Cambia las redes y activa el badge de prueba. |
+| `ERENPAY_DEFAULT_CHAIN` | No | Red usada si el checkout no recibe `network`. |
+| `ERENPAY_<RED>_ENABLED` | Sí, por red | `true` para habilitar Ethereum, Base o Polygon. |
+| `ERENPAY_<RED>_WALLET` | Sí, si la red está habilitada | Wallet que recibe los fondos. |
+| `ERENPAY_<RED>_RPC_URL` | No | RPC HTTPS propio. Si falta, se usa el público por defecto. |
+| `ERENPAY_<RED>_CURRENCIES` | No | Lista separada por comas, por ejemplo `USDC,ETH`. |
 
 Reemplazá `<RED>` por `ETHEREUM`, `BASE` o `POLYGON`.
 
 > **Importante:** estas variables no son secretos, pero tampoco las publiques de
 > más. Nunca pongas claves privadas, seed phrases ni API keys privadas en
-> `ZENIPAY_*`. La wallet configurada es solo una dirección receptora.
+> `ERENPAY_*`. La wallet configurada es solo una dirección receptora.
 
 ### Next.js: exponer las variables al cliente
 
-El SDK lee `process.env.ZENIPAY_*` en el navegador. Next.js no expone esas
+El SDK lee `process.env.ERENPAY_*` en el navegador. Next.js no expone esas
 variables al cliente por defecto, así que inlinalas en `next.config.mjs`:
 
 ```js
 // next.config.mjs
-const zeniEnv = Object.fromEntries(
-  Object.entries(process.env).filter(([key]) => key.startsWith("ZENIPAY_")),
+const erenEnv = Object.fromEntries(
+  Object.entries(process.env).filter(([key]) => key.startsWith("ERENPAY_")),
 );
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   // Los paquetes del monorepo se compilan junto con la app.
-  transpilePackages: ["@zenipay/core", "@zenipay/react"],
-  // Inlina las ZENIPAY_* en el bundle del cliente en tiempo de build.
-  env: zeniEnv,
+  transpilePackages: ["@erenpay/core", "@erenpay/react"],
+  // Inlina las ERENPAY_* en el bundle del cliente en tiempo de build.
+  env: erenEnv,
 };
 
 export default nextConfig;
@@ -122,14 +122,14 @@ Para cargar un archivo de entorno concreto en desarrollo podés usar
 Creá un módulo que inicialice el SDK una sola vez:
 
 ```ts
-// lib/zeni.ts
-import { createZeniPay } from "@zenipay/core";
+// lib/eren.ts
+import { createErenPay } from "@erenpay/core";
 
-let cached: ReturnType<typeof createZeniPay> | null = null;
+let cached: ReturnType<typeof createErenPay> | null = null;
 
-export function getZeni() {
+export function getEren() {
   if (cached === null) {
-    cached = createZeniPay({
+    cached = createErenPay({
       logger: { warn: (message) => console.warn(message) },
     });
   }
@@ -137,7 +137,7 @@ export function getZeni() {
 }
 ```
 
-`createZeniPay()` valida las variables al arrancar. Si falta una variable
+`createErenPay()` valida las variables al arrancar. Si falta una variable
 crítica lanza `ConfigNotFoundError` o `ConfigInvalidError` con el nombre exacto
 de la variable; si una red no está habilitada, `getChain()` lanza
 `ConfigNotFoundError`.
@@ -146,12 +146,12 @@ En un componente cliente podés capturar ese error para mostrar una pantalla de
 configuración en lugar de romper el render:
 
 ```tsx
-const [zeni, setZeni] = useState<ReturnType<typeof createZeniPay> | null>(null);
+const [eren, setEren] = useState<ReturnType<typeof createErenPay> | null>(null);
 const [configError, setConfigError] = useState<string | null>(null);
 
 useEffect(() => {
   try {
-    setZeni(getZeni());
+    setEren(getEren());
   } catch (error) {
     setConfigError(error instanceof Error ? error.message : "Configuración inválida");
   }
@@ -162,23 +162,23 @@ useEffect(() => {
 
 ## 4. Mostrar el checkout
 
-`<ZeniCheckout />` consume `useZeniCharge` y muestra los estados
+`<ErenCheckout />` consume `useErenCharge` y muestra los estados
 `INITIALIZING`, `CONNECT_WALLET`, `READY`, `CHARGE_PENDING`, `SUCCESS` y
 `ERROR`. También muestra el badge de ambiente antes del título.
 
-La wallet se inyecta como un objeto `ZeniWallet`. El SDK no incluye un adaptador
+La wallet se inyecta como un objeto `ErenWallet`. El SDK no incluye un adaptador
 de MetaMask/WalletConnect todavía; podés pasar el tuyo. Ejemplo mínimo con un
 proveedor inyectado (MetaMask u otro EIP-1193):
 
 ```tsx
 // components/InjectedWallet.ts
-import type { ZeniWallet } from "@zenipay/core";
+import type { ErenWallet } from "@erenpay/core";
 
 type EthereumProvider = {
   request(args: { method: string; params?: unknown[] }): Promise<unknown>;
 };
 
-export function createInjectedWallet(provider: EthereumProvider): ZeniWallet {
+export function createInjectedWallet(provider: EthereumProvider): ErenWallet {
   return {
     async getChainId() {
       return Number(await provider.request({ method: "eth_chainId" }));
@@ -210,14 +210,14 @@ Y el checkout:
 "use client";
 
 import { useMemo, useState } from "react";
-import { ZeniCheckout } from "@zenipay/react";
-import { getZeni } from "@/lib/zeni";
+import { ErenCheckout } from "@erenpay/react";
+import { getEren } from "@/lib/eren";
 import { createInjectedWallet } from "@/components/InjectedWallet";
 
 export default function CheckoutPage() {
-  const [zeni] = useState(() => {
+  const [eren] = useState(() => {
     try {
-      return getZeni();
+      return getEren();
     } catch {
       return null;
     }
@@ -228,13 +228,13 @@ export default function CheckoutPage() {
     [],
   );
 
-  if (zeni === null) {
-    return <p>ZeniPay no está configurado. Revisá las variables ZENIPAY_*.</p>;
+  if (eren === null) {
+    return <p>ErenPay no está configurado. Revisá las variables ERENPAY_*.</p>;
   }
 
   return (
-    <ZeniCheckout
-      zeni={zeni}
+    <ErenCheckout
+      eren={eren}
       referenceId={referenceId}
       amount="0.001"
       currency="ETH"
@@ -254,22 +254,22 @@ export default function CheckoutPage() {
 - Con saldo insuficiente, lanza `InsufficientFundsError`.
 - Si el usuario rechaza la firma, lanza `UserRejectionError`.
 
-El error siempre trae un `code` estable (`ZENI-002_USER_REJECTED`,
-`ZENI-003_INSUFFICIENT_FUNDS`, etc.) para que el host muestre ayuda específica.
+El error siempre trae un `code` estable (`EREN-002_USER_REJECTED`,
+`EREN-003_INSUFFICIENT_FUNDS`, etc.) para que el host muestre ayuda específica.
 
 ---
 
 ## 5. Cobrar por QR (sin wallet conectada)
 
-`<ZeniQRHost />` genera una URI EIP-681 y un QR. No necesita wallet, ni que la
+`<ErenQRHost />` genera una URI EIP-681 y un QR. No necesita wallet, ni que la
 app esté abierta en el dispositivo del pagador. También ofrece un botón para
 copiar el código.
 
 ```tsx
-import { ZeniQRHost } from "@zenipay/react";
+import { ErenQRHost } from "@erenpay/react";
 
-<ZeniQRHost
-  zeni={zeni}
+<ErenQRHost
+  eren={eren}
   amount="12.50"
   currency="USDC"
   network="base"
@@ -288,7 +288,7 @@ en el servidor con `verifyPayment()` (sección 7).
 ## Gas: quién lo paga
 
 El pagador paga siempre el fee de red (gas) en la moneda nativa (ETH en Ethereum/Base, POL en
-Polygon). ZeniPay no patrocina transacciones: no hay paymaster ni modo relayer. `charge()` le
+Polygon). ErenPay no patrocina transacciones: no hay paymaster ni modo relayer. `charge()` le
 pide a la wallet conectada que firme y envíe, y esa wallet cubre el fee. Es responsabilidad de
 la app que integra asegurarse de que la wallet del pagador tenga saldo nativo suficiente para el
 gas antes de pedirle que pague, y explicárselo al cliente. Esto no afecta la validación de monto
@@ -299,7 +299,7 @@ exacto: el gas se paga aparte en moneda nativa, así que el monto en token llega
 ## 6. Probar un cobro en testnet
 
 1. Conseguí ETH de prueba en Base Sepolia (faucet de Base o Alchemy).
-2. Configurá `ZENIPAY_ENV=testnet` y `ZENIPAY_BASE_ENABLED=true`.
+2. Configurá `ERENPAY_ENV=testnet` y `ERENPAY_BASE_ENABLED=true`.
 3. Arrancá la app con `pnpm dev` o `npm run dev`.
 4. Abrí la página de checkout.
 5. Verificá que el badge diga `TESTNET`.
@@ -310,7 +310,7 @@ Si el cobro falla, revisá esta tabla:
 
 | Síntoma | Causa probable | Solución |
 | --- | --- | --- |
-| `Falta la variable de entorno ZENIPAY_ENV` | No se cargó el `.env` | Copiá `.env.example` a `.env.local` y reiniciá. |
+| `Falta la variable de entorno ERENPAY_ENV` | No se cargó el `.env` | Copiá `.env.example` a `.env.local` y reiniciá. |
 | `La red X no está habilitada` | Falta `_ENABLED=true` o `_WALLET` | Completá ambas variables y redeploy. |
 | `ChainMismatchError` | La wallet está en otra red | Cambiá la red en la wallet o usá `suggestChainSwitch()`. |
 | `InsufficientFundsError` | Saldo menor al monto + gas | Pedí más fondos de prueba. |
@@ -326,15 +326,15 @@ En tu backend, después de recibir el hash, llamá a `verifyPayment()`:
 
 ```ts
 // app/api/verify/route.ts (server-side)
-import { createZeniPay, InMemoryVerificationStore } from "@zenipay/core";
+import { createErenPay, InMemoryVerificationStore } from "@erenpay/core";
 
-const zeni = createZeniPay();
+const eren = createErenPay();
 const store = new InMemoryVerificationStore(); // solo demo
 
 export async function POST(request: Request) {
   const body = await request.json();
 
-  const result = await zeni.verifyPayment(
+  const result = await eren.verifyPayment(
     {
       transactionHash: body.transactionHash,
       expectedAmount: body.expectedAmount,
@@ -381,19 +381,19 @@ backend, no en el cliente, y guardalo junto al pedido.
 
 ### Configuración inmutable por deploy
 
-Las `ZENIPAY_*` se leen al iniciar el proceso. Si cambiás una wallet, un RPC o
+Las `ERENPAY_*` se leen al iniciar el proceso. Si cambiás una wallet, un RPC o
 una red, hacé un nuevo deploy. Esto reduce la superficie de ataque y evita
 cambios de destino sin revisión.
 
 ### Badge de ambiente
 
-`<ZeniCheckout />` y `<ZeniQRHost />` muestran `<ZeniEnvironmentBadge />`:
+`<ErenCheckout />` y `<ErenQRHost />` muestran `<ErenEnvironmentBadge />`:
 
 - `testnet`: aviso con `⚠` y color de advertencia.
 - `prod`: indicación neutra.
 
 El badge no lee variables por su cuenta: usa el entorno ya validado por el SDK.
-Su atributo `data-zeni-risk="true"` marca el entorno de prueba para estilos,
+Su atributo `data-eren-risk="true"` marca el entorno de prueba para estilos,
 tests y automatización; no es un riesgo de seguridad real.
 
 ---
@@ -403,7 +403,7 @@ tests y automatización; no es un riesgo de seguridad real.
 ### Vercel
 
 1. Project Settings → Environment Variables.
-2. Cargá cada `ZENIPAY_*` para Production y/o Preview.
+2. Cargá cada `ERENPAY_*` para Production y/o Preview.
 3. Hacé un nuevo deploy. Next inlina las variables en el build del cliente, así
    que un simple restart no alcanza.
 
@@ -427,7 +427,7 @@ caliente.
 - [ ] El `referenceId` se genera y se guarda en tu backend.
 - [ ] La configuración se gestiona solo por Env Vars y un nuevo deploy.
 - [ ] Probaste primero en `dev`/`testnet` y viste el badge de advertencia.
-- [ ] No pusiste claves privadas ni seed phrases en `ZENIPAY_*`.
+- [ ] No pusiste claves privadas ni seed phrases en `ERENPAY_*`.
 - [ ] El RPC es HTTPS y, si es propio, tiene límites de uso.
 
 ---
@@ -445,7 +445,7 @@ caliente.
 
 - Si el cobro funciona en testnet, pasá a `prod` con las wallets reales y un
   RPC propio.
-- Si querés cobrar sin conectar wallet, usá `<ZeniQRHost />` y verificá el pago
+- Si querés cobrar sin conectar wallet, usá `<ErenQRHost />` y verificá el pago
   en el servidor.
 - Si necesitás MetaMask o WalletConnect empaquetados, seguí el issue #6 del
   roadmap.

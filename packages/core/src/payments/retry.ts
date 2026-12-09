@@ -1,5 +1,5 @@
-import type { ZeniRetryOptions } from "../types";
-import { ZeniError } from "./errors";
+import type { ErenRetryOptions } from "../types";
+import { ErenError } from "./errors";
 
 export const DEFAULT_RETRIES = 2;
 export const DEFAULT_BASE_DELAY_MS = 300;
@@ -17,13 +17,13 @@ const defaultSleep = (ms: number): Promise<void> =>
  */
 export async function withBackoff<T>(
   operation: () => Promise<T>,
-  options: ZeniRetryOptions = {},
+  options: ErenRetryOptions = {},
 ): Promise<T> {
   const retries = options.retries ?? DEFAULT_RETRIES;
   const baseDelayMs = options.baseDelayMs ?? DEFAULT_BASE_DELAY_MS;
   const maxDelayMs = options.maxDelayMs ?? DEFAULT_MAX_DELAY_MS;
   const sleep = options.sleep ?? defaultSleep;
-  const shouldRetry = options.shouldRetry ?? ((error: unknown) => error instanceof ZeniError && error.retryable);
+  const shouldRetry = options.shouldRetry ?? ((error: unknown) => error instanceof ErenError && error.retryable);
 
   for (let attempt = 0; ; attempt += 1) {
     try {

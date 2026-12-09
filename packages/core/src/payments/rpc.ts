@@ -1,4 +1,4 @@
-import type { ZeniRpcClient } from "../types";
+import type { ErenRpcClient } from "../types";
 import { NetworkError } from "./errors";
 
 export interface JsonRpcClientOptions {
@@ -16,9 +16,9 @@ interface JsonRpcResponse {
 /**
  * Cliente JSON-RPC mínimo sobre `fetch`. No agrega dependencias y sirve tanto
  * en Node 18+ como en el navegador. El host puede inyectar su propio
- * `ZeniRpcClient` si ya tiene viem, ethers o un proveedor interno.
+ * `ErenRpcClient` si ya tiene viem, ethers o un proveedor interno.
  */
-export function createJsonRpcClient(options: JsonRpcClientOptions): ZeniRpcClient {
+export function createJsonRpcClient(options: JsonRpcClientOptions): ErenRpcClient {
   return {
     async request(method: string, params: readonly unknown[]): Promise<unknown> {
       const fetcher = options.fetch ?? globalThis.fetch;

@@ -5,12 +5,12 @@ import type {
   PaymentRequestParams,
   ReferenceMeta,
   ReferenceStore,
-  ZeniChainConfig,
-  ZeniConfig,
-  ZeniPaymentReadiness,
-  ZeniPaymentRequest,
-  ZeniTokenInfo,
-  ZeniTransactionRequest,
+  ErenChainConfig,
+  ErenConfig,
+  ErenPaymentReadiness,
+  ErenPaymentRequest,
+  ErenTokenInfo,
+  ErenTransactionRequest,
 } from "../types";
 import { ConfigNotFoundError } from "../config/errors";
 import { getKnownUsdc } from "../config/chains";
@@ -34,39 +34,39 @@ const HASH_PATTERN = /^0x[0-9a-fA-F]{64}$/;
 const MAX_REFERENCE_LENGTH = 128;
 
 export interface PreparedPayment {
-  readonly chain: ZeniChainConfig;
-  readonly token?: ZeniTokenInfo;
+  readonly chain: ErenChainConfig;
+  readonly token?: ErenTokenInfo;
   readonly amountBaseUnits: bigint;
-  readonly request: ZeniTransactionRequest;
+  readonly request: ErenTransactionRequest;
   readonly meta: ReferenceMeta;
 }
 
 export interface ChargeContext {
-  readonly config: ZeniConfig;
+  readonly config: ErenConfig;
   /** Almacén por defecto del SDK; `options.store` lo reemplaza. */
   readonly store: ReferenceStore;
 }
 
 export function requireChain(
-  config: ZeniConfig,
+  config: ErenConfig,
   network: ChargeParams["network"],
-): ZeniChainConfig {
+): ErenChainConfig {
   const chain = config.chains[network];
   if (chain === undefined) {
     throw new ConfigNotFoundError(
       `La red "${network}" no está habilitada en el entorno "${config.environment}".`,
-      { variable: `ZENIPAY_${network.toUpperCase()}_ENABLED` },
+      { variable: `ERENPAY_${network.toUpperCase()}_ENABLED` },
     );
   }
   return chain;
 }
 
 export function resolveToken(
-  chain: ZeniChainConfig,
+  chain: ErenChainConfig,
   currency: string,
-  token: ZeniTokenInfo | undefined,
-  fallbackToken?: ZeniTokenInfo,
-): ZeniTokenInfo | undefined {
+  token: ErenTokenInfo | undefined,
+  fallbackToken?: ErenTokenInfo,
+): ErenTokenInfo | undefined {
   const isNative = currency === chain.nativeCurrency;
 
   if (token !== undefined) {
@@ -114,8 +114,8 @@ export function validateReferenceId(referenceId: string): void {
 }
 
 interface PreparedAmount {
-  readonly chain: ZeniChainConfig;
-  readonly token?: ZeniTokenInfo;
+  readonly chain: ErenChainConfig;
+  readonly token?: ErenTokenInfo;
   readonly amountBaseUnits: bigint;
 }
 
@@ -123,7 +123,7 @@ interface PreparedAmount {
  * Valida red, moneda, token y monto. Lo comparten los cobros con wallet y la
  * generación de pedidos QR, que no necesita `referenceId`.
  */
-function prepareAmount(config: ZeniConfig, params: PaymentRequestParams): PreparedAmount {
+function prepareAmount(config: ErenConfig, params: PaymentRequestParams): PreparedAmount {
   const chain = requireChain(config, params.network);
 
   if (!chain.currencies.includes(params.currency)) {
@@ -150,7 +150,7 @@ function prepareAmount(config: ZeniConfig, params: PaymentRequestParams): Prepar
  * Valida red, moneda, token, monto y referenceId antes de tocar la wallet.
  * Es la misma preparación que usan `checkPaymentReadiness()` y `charge()`.
  */
-export function preparePayment(config: ZeniConfig, params: ChargeParams): PreparedPayment {
+export function preparePayment(config: ErenConfig, params: ChargeParams): PreparedPayment {
   const { chain, token, amountBaseUnits } = prepareAmount(config, params);
   const decimals = token?.decimals ?? 18;
   validateReferenceId(params.referenceId);
@@ -181,9 +181,9 @@ export function preparePayment(config: ZeniConfig, params: ChargeParams): Prepar
  * idempotencia y no verifica el pago: solo valida y serializa.
  */
 export function generatePaymentRequest(
-  config: ZeniConfig,
+  config: ErenConfig,
   params: PaymentRequestParams,
-): ZeniPaymentRequest {
+): ErenPaymentRequest {
   const { chain, token, amountBaseUnits } = prepareAmount(config, params);
   const decimals = token?.decimals ?? 18;
 
@@ -242,10 +242,10 @@ async function readBalance(
  * idempotencia y no envía ninguna transacción.
  */
 export async function checkPaymentReadiness(
-  config: ZeniConfig,
+  config: ErenConfig,
   params: ChargeParams,
   options: ChargeOptions,
-): Promise<ZeniPaymentReadiness> {
+): Promise<ErenPaymentReadiness> {
   const prepared = preparePayment(config, params);
   const actualChainId = await readChainId(options.wallet, options.retry);
   const base = {

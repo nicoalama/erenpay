@@ -15,7 +15,7 @@ Polygon Amoy (80002).
 | Conversión entre redes | No hay bridge ni swap: cada pago se liquida en su red |
 
 El pagador siempre paga el gas en la moneda nativa de la red (ETH/POL).
-ZeniPay es **no custodial**: nunca guarda claves. Wallet, RPC y fondos los
+ErenPay es **no custodial**: nunca guarda claves. Wallet, RPC y fondos los
 aporta siempre el host por variables de entorno.
 
 ## Habilitar una red (paso a paso)
@@ -33,20 +33,20 @@ aporta siempre el host por variables de entorno.
 
 ## Variables de entorno por red
 
-Prefijo por red: `ZENIPAY_ETHEREUM`, `ZENIPAY_BASE`, `ZENIPAY_POLYGON`.
+Prefijo por red: `ERENPAY_ETHEREUM`, `ERENPAY_BASE`, `ERENPAY_POLYGON`.
 
 | Variable | Obligatoria | Notas |
 |---|---|---|
-| `ZENIPAY_<RED>_ENABLED` | Sí, para usar la red | `true`/`false`; otro valor => error de configuración |
-| `ZENIPAY_<RED>_WALLET` | Sí, si está habilitada | Dirección receptora; ausente o inválida => fail-fast al arrancar |
-| `ZENIPAY_<RED>_RPC_URL` | No | Default público por red; usar uno dedicado (con API key) fuera de desarrollo local. La credencial nunca llega al browser |
-| `ZENIPAY_<RED>_CURRENCIES` | No | Lista separada por comas; defaults por red si se omite |
-| `ZENIPAY_DEFAULT_CHAIN` | No | Default: la primera red habilitada |
+| `ERENPAY_<RED>_ENABLED` | Sí, para usar la red | `true`/`false`; otro valor => error de configuración |
+| `ERENPAY_<RED>_WALLET` | Sí, si está habilitada | Dirección receptora; ausente o inválida => fail-fast al arrancar |
+| `ERENPAY_<RED>_RPC_URL` | No | Default público por red; usar uno dedicado (con API key) fuera de desarrollo local. La credencial nunca llega al browser |
+| `ERENPAY_<RED>_CURRENCIES` | No | Lista separada por comas; defaults por red si se omite |
+| `ERENPAY_DEFAULT_CHAIN` | No | Default: la primera red habilitada |
 
 USDC por defecto (sin pasar `token`): **Sepolia** y **Base Sepolia** ya
 lo traen (contratos verificados on-chain). **Polygon Amoy no**: el host
 siempre pasa `token: { address, decimals: 6 }` en el SDK, y en nuestro
-playground se configura con `NEXT_PUBLIC_ZENIPAY_POLYGON_USDC_TOKEN`.
+playground se configura con `NEXT_PUBLIC_ERENPAY_POLYGON_USDC_TOKEN`.
 
 ## Límites y notas operativas
 
@@ -63,15 +63,15 @@ playground se configura con `NEXT_PUBLIC_ZENIPAY_POLYGON_USDC_TOKEN`.
 
 | Familia | Redes | Firma | Verificación | `.env` |
 |---|---|---|---|---|
-| EVM | Ethereum, Base, Polygon, **BSC** (56/97) | Wallet del usuario (`0x…`) | `verifyPayment()` (charge/verify unificados) | `ZENIPAY_<RED>_*` como siempre |
-| Solana | devnet/mainnet-beta | **Wallet del usuario** (Phantom/Solflare vía adapter del host, método A, #57) | Firma + estado `confirmed` (o `finalized`) + transferencia parseada a destino/monto | `ZENIPAY_SOLANA_ENABLED/WALLET/RPC_URL/CURRENCIES` |
-| Tron | Nile/mainnet | **Wallet del usuario** (TronLink/TronWeb del host, #66) | txid + info de bloque: destino, monto, `receipt=SUCCESS`, confirmaciones | `ZENIPAY_TRON_ENABLED/WALLET/NODE_URL/CURRENCIES` |
-| Bitcoin | testnet/mainnet | Wallet externa del pagador (QR BIP21); el SDK no firma | txid contra API Esplora: vout al destino, monto en sats, confirmaciones | `ZENIPAY_BITCOIN_ENABLED/WALLET/EXPLORER_API_URL/CURRENCIES` |
-| Lightning | — | **Executor del host** (LND/LNbits): crea la invoice BOLT11 | Invoice liquidada + monto **neto** (msat→sats) contra el executor | `ZENIPAY_LIGHTNING_ENABLED/CURRENCIES` + executor inyectado en código |
+| EVM | Ethereum, Base, Polygon, **BSC** (56/97) | Wallet del usuario (`0x…`) | `verifyPayment()` (charge/verify unificados) | `ERENPAY_<RED>_*` como siempre |
+| Solana | devnet/mainnet-beta | **Wallet del usuario** (Phantom/Solflare vía adapter del host, método A, #57) | Firma + estado `confirmed` (o `finalized`) + transferencia parseada a destino/monto | `ERENPAY_SOLANA_ENABLED/WALLET/RPC_URL/CURRENCIES` |
+| Tron | Nile/mainnet | **Wallet del usuario** (TronLink/TronWeb del host, #66) | txid + info de bloque: destino, monto, `receipt=SUCCESS`, confirmaciones | `ERENPAY_TRON_ENABLED/WALLET/NODE_URL/CURRENCIES` |
+| Bitcoin | testnet/mainnet | Wallet externa del pagador (QR BIP21); el SDK no firma | txid contra API Esplora: vout al destino, monto en sats, confirmaciones | `ERENPAY_BITCOIN_ENABLED/WALLET/EXPLORER_API_URL/CURRENCIES` |
+| Lightning | — | **Executor del host** (LND/LNbits): crea la invoice BOLT11 | Invoice liquidada + monto **neto** (msat→sats) contra el executor | `ERENPAY_LIGHTNING_ENABLED/CURRENCIES` + executor inyectado en código |
 
-Claves de custodia, una frase por familia: Solana/Tron — ZeniPay nunca tiene la clave, firma la wallet del usuario. Bitcoin — el pagador firma en su wallet, ZeniPay solo genera el pedido y verifica. Lightning — **ZeniPay no custodia fondos ni claves: cobra contra el nodo del host y la liquidación se verifica contra ese mismo executor; sin executor no hay Lightning.**
+Claves de custodia, una frase por familia: Solana/Tron — ErenPay nunca tiene la clave, firma la wallet del usuario. Bitcoin — el pagador firma en su wallet, ErenPay solo genera el pedido y verifica. Lightning — **ErenPay no custodia fondos ni claves: cobra contra el nodo del host y la liquidación se verifica contra ese mismo executor; sin executor no hay Lightning.**
 
-Uso mínimo no-EVM (subpaths tree-shakables `@zenipay/core/solana`, `/tron`, `/bitcoin`, `/lightning`):
+Uso mínimo no-EVM (subpaths tree-shakables `@erenpay/core/solana`, `/tron`, `/bitcoin`, `/lightning`):
 
 ```ts
 const solana = createSolanaAdapter(solanaConfig, rpc);

@@ -12,9 +12,9 @@ const OTHER_WALLET = "0x2222222222222222222222222222222222222222";
 
 function baseEnv(overrides: Record<string, string | undefined> = {}) {
   return {
-    ZENIPAY_ENV: "testnet",
-    ZENIPAY_BASE_ENABLED: "true",
-    ZENIPAY_BASE_WALLET: WALLET,
+    ERENPAY_ENV: "testnet",
+    ERENPAY_BASE_ENABLED: "true",
+    ERENPAY_BASE_WALLET: WALLET,
     ...overrides,
   };
 }
@@ -47,7 +47,7 @@ describe("resolveConfigFromEnv: entorno", () => {
   });
 
   it("resuelve prod con las redes mainnet", () => {
-    const { config } = resolveConfigFromEnv(baseEnv({ ZENIPAY_ENV: "prod" }));
+    const { config } = resolveConfigFromEnv(baseEnv({ ERENPAY_ENV: "prod" }));
 
     expect(config.environment).toBe("prod");
     expect(config.isTestnet).toBe(false);
@@ -59,7 +59,7 @@ describe("resolveConfigFromEnv: entorno", () => {
   });
 
   it("trata testnet como entorno de prueba", () => {
-    const { config } = resolveConfigFromEnv(baseEnv({ ZENIPAY_ENV: "testnet" }));
+    const { config } = resolveConfigFromEnv(baseEnv({ ERENPAY_ENV: "testnet" }));
 
     expect(config.environment).toBe("testnet");
     expect(config.isTestnet).toBe(true);
@@ -67,84 +67,84 @@ describe("resolveConfigFromEnv: entorno", () => {
   });
 
   it("nunca usa mainnet cuando el entorno es dev", () => {
-    const { config } = resolveConfigFromEnv(baseEnv({ ZENIPAY_ENV: "testnet" }));
+    const { config } = resolveConfigFromEnv(baseEnv({ ERENPAY_ENV: "testnet" }));
     expect(config.chains.base?.chainId).not.toBe(8453);
   });
 
-  it("acepta mayúsculas en ZENIPAY_ENV", () => {
-    const { config } = resolveConfigFromEnv(baseEnv({ ZENIPAY_ENV: " PROD " }));
+  it("acepta mayúsculas en ERENPAY_ENV", () => {
+    const { config } = resolveConfigFromEnv(baseEnv({ ERENPAY_ENV: " PROD " }));
     expect(config.environment).toBe("prod");
   });
 });
 
 describe("resolveConfigFromEnv: variables obligatorias", () => {
-  it("falla si falta ZENIPAY_ENV", () => {
-    expect(() => resolveConfigFromEnv({ ZENIPAY_BASE_ENABLED: "true", ZENIPAY_BASE_WALLET: WALLET }))
+  it("falla si falta ERENPAY_ENV", () => {
+    expect(() => resolveConfigFromEnv({ ERENPAY_BASE_ENABLED: "true", ERENPAY_BASE_WALLET: WALLET }))
       .toThrowError(ConfigNotFoundError);
 
     try {
-      resolveConfigFromEnv({ ZENIPAY_BASE_ENABLED: "true", ZENIPAY_BASE_WALLET: WALLET });
+      resolveConfigFromEnv({ ERENPAY_BASE_ENABLED: "true", ERENPAY_BASE_WALLET: WALLET });
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigNotFoundError);
       expect((error as ConfigNotFoundError).code).toBe("CONFIG_MISSING");
-      expect((error as ConfigNotFoundError).variable).toBe("ZENIPAY_ENV");
+      expect((error as ConfigNotFoundError).variable).toBe("ERENPAY_ENV");
     }
   });
 
-  it("falla si ZENIPAY_ENV es inválido", () => {
+  it("falla si ERENPAY_ENV es inválido", () => {
     try {
-      resolveConfigFromEnv(baseEnv({ ZENIPAY_ENV: "staging" }));
+      resolveConfigFromEnv(baseEnv({ ERENPAY_ENV: "staging" }));
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigInvalidError);
-      expect((error as ConfigInvalidError).variable).toBe("ZENIPAY_ENV");
+      expect((error as ConfigInvalidError).variable).toBe("ERENPAY_ENV");
     }
   });
 
   it("falla si no hay ninguna red habilitada", () => {
     try {
-      resolveConfigFromEnv({ ZENIPAY_ENV: "testnet" });
+      resolveConfigFromEnv({ ERENPAY_ENV: "testnet" });
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigNotFoundError);
       expect((error as ConfigNotFoundError).issues).toEqual([
-        "ZENIPAY_ETHEREUM_ENABLED",
-        "ZENIPAY_BASE_ENABLED",
-        "ZENIPAY_POLYGON_ENABLED",
-        "ZENIPAY_BSC_ENABLED",
+        "ERENPAY_ETHEREUM_ENABLED",
+        "ERENPAY_BASE_ENABLED",
+        "ERENPAY_POLYGON_ENABLED",
+        "ERENPAY_BSC_ENABLED",
       ]);
     }
   });
 
   it("falla si una red habilitada no tiene wallet", () => {
     try {
-      resolveConfigFromEnv({ ZENIPAY_ENV: "testnet", ZENIPAY_BASE_ENABLED: "true" });
+      resolveConfigFromEnv({ ERENPAY_ENV: "testnet", ERENPAY_BASE_ENABLED: "true" });
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigNotFoundError);
-      expect((error as ConfigNotFoundError).variable).toBe("ZENIPAY_BASE_WALLET");
-      expect((error as ConfigNotFoundError).message).toContain("ZENIPAY_BASE_WALLET");
+      expect((error as ConfigNotFoundError).variable).toBe("ERENPAY_BASE_WALLET");
+      expect((error as ConfigNotFoundError).message).toContain("ERENPAY_BASE_WALLET");
     }
   });
 
   it("considera una wallet vacía como ausente", () => {
     expect(() =>
-      resolveConfigFromEnv(baseEnv({ ZENIPAY_BASE_WALLET: "   " })),
+      resolveConfigFromEnv(baseEnv({ ERENPAY_BASE_WALLET: "   " })),
     ).toThrowError(ConfigNotFoundError);
   });
 
   it("rechaza una wallet con formato inválido", () => {
     try {
-      resolveConfigFromEnv(baseEnv({ ZENIPAY_BASE_WALLET: "0x1234" }));
+      resolveConfigFromEnv(baseEnv({ ERENPAY_BASE_WALLET: "0x1234" }));
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigInvalidError);
-      expect((error as ConfigInvalidError).variable).toBe("ZENIPAY_BASE_WALLET");
+      expect((error as ConfigInvalidError).variable).toBe("ERENPAY_BASE_WALLET");
     }
   });
 
   it("rechaza un valor inválido en _ENABLED", () => {
     try {
-      resolveConfigFromEnv(baseEnv({ ZENIPAY_BASE_ENABLED: "yes" }));
+      resolveConfigFromEnv(baseEnv({ ERENPAY_BASE_ENABLED: "yes" }));
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigInvalidError);
-      expect((error as ConfigInvalidError).variable).toBe("ZENIPAY_BASE_ENABLED");
+      expect((error as ConfigInvalidError).variable).toBe("ERENPAY_BASE_ENABLED");
     }
   });
 });
@@ -153,8 +153,8 @@ describe("resolveConfigFromEnv: valores opcionales", () => {
   it("respeta RPC y monedas personalizados sin advertencias", () => {
     const { config, warnings } = resolveConfigFromEnv(
       baseEnv({
-        ZENIPAY_BASE_RPC_URL: "https://rpc.example.com",
-        ZENIPAY_BASE_CURRENCIES: "USDC, DAI, USDC",
+        ERENPAY_BASE_RPC_URL: "https://rpc.example.com",
+        ERENPAY_BASE_CURRENCIES: "USDC, DAI, USDC",
       }),
     );
 
@@ -165,18 +165,18 @@ describe("resolveConfigFromEnv: valores opcionales", () => {
 
   it("rechaza un RPC inválido", () => {
     try {
-      resolveConfigFromEnv(baseEnv({ ZENIPAY_BASE_RPC_URL: "no-es-una-url" }));
+      resolveConfigFromEnv(baseEnv({ ERENPAY_BASE_RPC_URL: "no-es-una-url" }));
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigInvalidError);
-      expect((error as ConfigInvalidError).variable).toBe("ZENIPAY_BASE_RPC_URL");
+      expect((error as ConfigInvalidError).variable).toBe("ERENPAY_BASE_RPC_URL");
     }
   });
 
   it("usa la primera red habilitada como default", () => {
     const { config } = resolveConfigFromEnv(
       baseEnv({
-        ZENIPAY_ETHEREUM_ENABLED: "true",
-        ZENIPAY_ETHEREUM_WALLET: OTHER_WALLET,
+        ERENPAY_ETHEREUM_ENABLED: "true",
+        ERENPAY_ETHEREUM_WALLET: OTHER_WALLET,
       }),
     );
 
@@ -184,12 +184,12 @@ describe("resolveConfigFromEnv: valores opcionales", () => {
     expect(config.defaultChain).toBe("ethereum");
   });
 
-  it("respeta ZENIPAY_DEFAULT_CHAIN si está habilitada", () => {
+  it("respeta ERENPAY_DEFAULT_CHAIN si está habilitada", () => {
     const { config } = resolveConfigFromEnv(
       baseEnv({
-        ZENIPAY_ETHEREUM_ENABLED: "true",
-        ZENIPAY_ETHEREUM_WALLET: OTHER_WALLET,
-        ZENIPAY_DEFAULT_CHAIN: "base",
+        ERENPAY_ETHEREUM_ENABLED: "true",
+        ERENPAY_ETHEREUM_WALLET: OTHER_WALLET,
+        ERENPAY_DEFAULT_CHAIN: "base",
       }),
     );
 
@@ -198,10 +198,10 @@ describe("resolveConfigFromEnv: valores opcionales", () => {
 
   it("rechaza un default que no está habilitado", () => {
     try {
-      resolveConfigFromEnv(baseEnv({ ZENIPAY_DEFAULT_CHAIN: "polygon" }));
+      resolveConfigFromEnv(baseEnv({ ERENPAY_DEFAULT_CHAIN: "polygon" }));
     } catch (error) {
       expect(error).toBeInstanceOf(ConfigInvalidError);
-      expect((error as ConfigInvalidError).variable).toBe("ZENIPAY_DEFAULT_CHAIN");
+      expect((error as ConfigInvalidError).variable).toBe("ERENPAY_DEFAULT_CHAIN");
     }
   });
 });
@@ -221,18 +221,18 @@ describe("resolveConfigFromEnv: inmutabilidad", () => {
 describe("getConfig: caché y advertencias", () => {
   it("cachea la configuración hasta resetConfigCache()", () => {
     const first = getConfig({
-      env: baseEnv({ ZENIPAY_ENV: "testnet" }),
+      env: baseEnv({ ERENPAY_ENV: "testnet" }),
       force: true,
     });
     expect(first.environment).toBe("testnet");
 
-    const cached = getConfig({ env: baseEnv({ ZENIPAY_ENV: "prod" }) });
+    const cached = getConfig({ env: baseEnv({ ERENPAY_ENV: "prod" }) });
     expect(cached).toBe(first);
     expect(cached.environment).toBe("testnet");
 
     resetConfigCache();
 
-    const reread = getConfig({ env: baseEnv({ ZENIPAY_ENV: "prod" }) });
+    const reread = getConfig({ env: baseEnv({ ERENPAY_ENV: "prod" }) });
     expect(reread.environment).toBe("prod");
   });
 
@@ -241,8 +241,8 @@ describe("getConfig: caché y advertencias", () => {
     const warnings = getConfigWarnings();
 
     expect(warnings).toHaveLength(2);
-    expect(warnings[0]?.variable).toBe("ZENIPAY_BASE_RPC_URL");
-    expect(warnings[1]?.variable).toBe("ZENIPAY_BASE_CURRENCIES");
+    expect(warnings[0]?.variable).toBe("ERENPAY_BASE_RPC_URL");
+    expect(warnings[1]?.variable).toBe("ERENPAY_BASE_CURRENCIES");
   });
 
   it("limpia las advertencias al resetear la caché", () => {

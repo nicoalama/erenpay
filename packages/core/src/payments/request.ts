@@ -1,4 +1,4 @@
-import type { ZeniChainConfig, ZeniTokenInfo, ZeniTransactionRequest } from "../types";
+import type { ErenChainConfig, ErenTokenInfo, ErenTransactionRequest } from "../types";
 import { InvalidAmountError, InvalidTokenError } from "./errors";
 
 const ERC20_TRANSFER_SELECTOR = "0xa9059cbb";
@@ -6,10 +6,10 @@ const ADDRESS_PATTERN = /^0x[0-9a-fA-F]{40}$/;
 const UINT256_MAX = 2n ** 256n - 1n;
 
 export interface BuildPaymentRequestInput {
-  readonly chain: ZeniChainConfig;
+  readonly chain: ErenChainConfig;
   readonly amountBaseUnits: bigint;
   /** Presente para ERC-20; ausente para la moneda nativa. */
-  readonly token?: ZeniTokenInfo;
+  readonly token?: ErenTokenInfo;
 }
 
 export function isValidTokenAddress(value: string): value is `0x${string}` {
@@ -37,10 +37,10 @@ export function encodeErc20Transfer(
 }
 
 export interface BuildEip681UriInput {
-  readonly chain: ZeniChainConfig;
+  readonly chain: ErenChainConfig;
   readonly amountBaseUnits: bigint;
   /** Presente para ERC-20; ausente para la moneda nativa. */
-  readonly token?: ZeniTokenInfo;
+  readonly token?: ErenTokenInfo;
 }
 
 /**
@@ -71,7 +71,7 @@ export function buildEip681Uri(input: BuildEip681UriInput): string {
  * receptora. ERC-20: `transfer(walletReceptora, monto)` contra el contrato del
  * token, con `value: 0`.
  */
-export function buildPaymentRequest(input: BuildPaymentRequestInput): ZeniTransactionRequest {
+export function buildPaymentRequest(input: BuildPaymentRequestInput): ErenTransactionRequest {
   if (input.token !== undefined) {
     if (!isValidTokenAddress(input.token.address)) {
       throw new InvalidTokenError(`Dirección de token inválida: "${input.token.address}".`);

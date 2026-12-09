@@ -1,6 +1,6 @@
 import type { SolanaConfig } from "../config/nonEvm";
 import { formatAmount, parseAmount } from "../payments/amount";
-import type { AdapterVerification, ChainFamilyAdapter, PrepareTransferParams, ZeniRpcClient } from "../types";
+import type { AdapterVerification, ChainFamilyAdapter, PrepareTransferParams, ErenRpcClient } from "../types";
 
 /**
  * Adaptador Solana (#57): pagos SOL/SPL con la wallet DEL USUARIO firmando
@@ -71,7 +71,7 @@ export class SolanaAdapter implements ChainFamilyAdapter {
   readonly family = "solana" as const;
   constructor(
     readonly config: SolanaConfig,
-    private readonly rpc?: ZeniRpcClient,
+    private readonly rpc?: ErenRpcClient,
     private readonly options: { readonly minLevel?: SolanaConfirmationLevel } = {},
   ) {}
 
@@ -146,7 +146,7 @@ export class SolanaAdapter implements ChainFamilyAdapter {
     readonly expectedAmountBaseUnits: bigint;
     readonly expectedRecipient: string;
   }): Promise<AdapterVerification> {
-    if (this.rpc === undefined) throw new Error("SolanaAdapter.verifyTransfer requiere un rpc (ZeniRpcClient).");
+    if (this.rpc === undefined) throw new Error("SolanaAdapter.verifyTransfer requiere un rpc (ErenRpcClient).");
     const signature = params.reference;
     const statuses = (await this.rpc.request("getSignatureStatuses", [[signature]])) as {
       value?: Array<{ confirmationStatus?: string; err?: unknown } | null>;
@@ -192,7 +192,7 @@ export class SolanaAdapter implements ChainFamilyAdapter {
 
 export function createSolanaAdapter(
   config: SolanaConfig,
-  rpc?: ZeniRpcClient,
+  rpc?: ErenRpcClient,
   options?: { readonly minLevel?: SolanaConfirmationLevel },
 ): SolanaAdapter {
   return new SolanaAdapter(config, rpc, options);

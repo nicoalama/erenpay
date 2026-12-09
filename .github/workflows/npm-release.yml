@@ -34,7 +34,7 @@ jobs:
     timeout-minutes: 25
     environment:
       name: npm-publish
-      url: https://www.npmjs.com/package/@zenipay/core
+      url: https://www.npmjs.com/package/@erenpay/core
     permissions:
       contents: read
       id-token: write
@@ -88,7 +88,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="${{ steps.version.outputs.version }}"
-          for pkg in @zenipay/core @zenipay/react; do
+          for pkg in @erenpay/core @erenpay/react; do
             if npm view "$pkg@$VERSION" version >/dev/null 2>&1; then
               echo "La versión $VERSION de $pkg ya existe en npm. Elegí otra versión." >&2
               exit 1
@@ -154,15 +154,15 @@ jobs:
           fi
           npm whoami
 
-      - name: Publicar @zenipay/core
+      - name: Publicar @erenpay/core
         id: publish-core
         if: ${{ github.event_name == 'release' || inputs.dry_run == false }}
-        run: pnpm --filter @zenipay/core publish --access public --no-git-checks --provenance
+        run: pnpm --filter @erenpay/core publish --access public --no-git-checks --provenance
 
-      - name: Publicar @zenipay/react
+      - name: Publicar @erenpay/react
         id: publish-react
         if: ${{ github.event_name == 'release' || inputs.dry_run == false }}
-        run: pnpm --filter @zenipay/react publish --access public --no-git-checks --provenance
+        run: pnpm --filter @erenpay/react publish --access public --no-git-checks --provenance
 
       - name: Verificar publicación
         if: ${{ github.event_name == 'release' || inputs.dry_run == false }}
@@ -171,9 +171,9 @@ jobs:
           set -euo pipefail
           VERSION="${{ steps.version.outputs.version }}"
           for attempt in 1 2 3 4 5; do
-            if npm view "@zenipay/core@$VERSION" version >/dev/null 2>&1 && \
-               npm view "@zenipay/react@$VERSION" version >/dev/null 2>&1; then
-              echo "Publicado @zenipay/core@$VERSION y @zenipay/react@$VERSION"
+            if npm view "@erenpay/core@$VERSION" version >/dev/null 2>&1 && \
+               npm view "@erenpay/react@$VERSION" version >/dev/null 2>&1; then
+              echo "Publicado @erenpay/core@$VERSION y @erenpay/react@$VERSION"
               exit 0
             fi
             echo "Esperando propagación de npm (intento $attempt)…"
@@ -187,4 +187,4 @@ jobs:
         shell: bash
         run: |
           VERSION="${{ steps.version.outputs.version }}"
-          npm deprecate "@zenipay/core@$VERSION" "Publicación incompleta: @zenipay/react no se publicó. Usá una versión nueva." || true
+          npm deprecate "@erenpay/core@$VERSION" "Publicación incompleta: @erenpay/react no se publicó. Usá una versión nueva." || true

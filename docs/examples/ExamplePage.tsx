@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { ZeniPay, ZeniWallet } from "@zenipay/core";
-import { createZeniPay } from "@zenipay/core";
-import { ZeniCheckout, ZeniEnvironmentBadge, ZeniQRHost } from "@zenipay/react";
+import type { ErenPay, ErenWallet } from "@erenpay/core";
+import { createErenPay } from "@erenpay/core";
+import { ErenCheckout, ErenEnvironmentBadge, ErenQRHost } from "@erenpay/react";
 
 declare global {
   interface Window {
@@ -13,7 +13,7 @@ declare global {
   }
 }
 
-function createInjectedWallet(provider: NonNullable<Window["ethereum"]>): ZeniWallet {
+function createInjectedWallet(provider: NonNullable<Window["ethereum"]>): ErenWallet {
   return {
     async getChainId() {
       return Number(await provider.request({ method: "eth_chainId" }));
@@ -45,13 +45,13 @@ function createInjectedWallet(provider: NonNullable<Window["ethereum"]>): ZeniWa
  *
  * Requiere:
  * - Las variables de `docs/examples/.env.example`.
- * - El bloque `env` de `next.config.mjs` que inlina las `ZENIPAY_*`.
- * - `transpilePackages: ["@zenipay/core", "@zenipay/react"]` en el monorepo.
+ * - El bloque `env` de `next.config.mjs` que inlina las `ERENPAY_*`.
+ * - `transpilePackages: ["@erenpay/core", "@erenpay/react"]` en el monorepo.
  */
 export default function ExamplePage() {
-  const [zeni] = useState<ZeniPay | null>(() => {
+  const [eren] = useState<ErenPay | null>(() => {
     try {
-      return createZeniPay({ logger: { warn: () => undefined } });
+      return createErenPay({ logger: { warn: () => undefined } });
     } catch (error) {
       console.error(error);
       return null;
@@ -64,12 +64,12 @@ export default function ExamplePage() {
     [],
   );
 
-  if (zeni === null) {
+  if (eren === null) {
     return (
       <main style={{ maxWidth: 720, margin: "40px auto", fontFamily: "system-ui" }}>
-        <h1>ZeniPay no está configurado</h1>
+        <h1>ErenPay no está configurado</h1>
         <p>
-          Revisá las variables <code>ZENIPAY_*</code> y volvé a desplegar. El SDK
+          Revisá las variables <code>ERENPAY_*</code> y volvé a desplegar. El SDK
           no arranca si falta una variable crítica.
         </p>
       </main>
@@ -78,21 +78,21 @@ export default function ExamplePage() {
 
   return (
     <main style={{ maxWidth: 720, margin: "40px auto", fontFamily: "system-ui" }}>
-      <ZeniEnvironmentBadge environment={zeni.environment} isTestnet={zeni.isTestnet} />
-      <h1>Probar ZeniPay</h1>
+      <ErenEnvironmentBadge environment={eren.environment} isTestnet={eren.isTestnet} />
+      <h1>Probar ErenPay</h1>
       <p>
-        Red: <strong>{zeni.config.defaultChain}</strong> · Wallet receptora:{" "}
-        <code>{zeni.getChain(zeni.config.defaultChain).wallet}</code>
+        Red: <strong>{eren.config.defaultChain}</strong> · Wallet receptora:{" "}
+        <code>{eren.getChain(eren.config.defaultChain).wallet}</code>
       </p>
 
       <section>
         <h2>Checkout con wallet</h2>
-        <ZeniCheckout
-          zeni={zeni}
+        <ErenCheckout
+          eren={eren}
           referenceId={referenceId}
           amount="0.001"
           currency="ETH"
-          network={zeni.config.defaultChain}
+          network={eren.config.defaultChain}
           {...(wallet !== undefined ? { wallet } : {})}
           onSuccess={(result) => setHash(result.hash)}
         />
@@ -101,11 +101,11 @@ export default function ExamplePage() {
 
       <section>
         <h2>Cobrar por QR</h2>
-        <ZeniQRHost
-          zeni={zeni}
+        <ErenQRHost
+          eren={eren}
           amount="0.001"
           currency="ETH"
-          network={zeni.config.defaultChain}
+          network={eren.config.defaultChain}
         />
       </section>
     </main>

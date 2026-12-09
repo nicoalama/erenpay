@@ -28,11 +28,11 @@ export const zChainConfigSchema = z.object({
 });
 
 /**
- * Esquema maestro de `ZeniConfig`. Se aplica como segunda barrera después de
+ * Esquema maestro de `ErenConfig`. Se aplica como segunda barrera después de
  * validar cada variable: si el objeto final no cumple, la configuración se
  * rechaza igual.
  */
-export const zZeniConfigSchema = z
+export const zErenConfigSchema = z
   .object({
     environment: zEnvironmentSchema,
     isTestnet: z.boolean(),

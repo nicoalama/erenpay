@@ -8,5 +8,5 @@ export default defineConfig({
   sourcemap: true,
   treeshake: true,
   target: "es2020",
-  external: ["react", "react-dom", "@zenipay/core"],
+  external: ["react", "react-dom", "@erenpay/core"],
 });

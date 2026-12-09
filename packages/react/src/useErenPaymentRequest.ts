@@ -1,13 +1,13 @@
 import { useCallback, useMemo } from "react";
-import { ConfigError, ZeniError } from "@zenipay/core";
-import type { PaymentRequestParams, ZeniPay, ZeniPaymentRequest } from "@zenipay/core";
+import { ConfigError, ErenError } from "@erenpay/core";
+import type { PaymentRequestParams, ErenPay, ErenPaymentRequest } from "@erenpay/core";
 
-export type ZeniPaymentRequestStatus = "INITIALIZING" | "READY" | "ERROR";
+export type ErenPaymentRequestStatus = "INITIALIZING" | "READY" | "ERROR";
 
-export interface UseZeniPaymentRequestResult {
-  readonly status: ZeniPaymentRequestStatus;
-  readonly request?: ZeniPaymentRequest;
-  readonly error?: ZeniError;
+export interface UseErenPaymentRequestResult {
+  readonly status: ErenPaymentRequestStatus;
+  readonly request?: ErenPaymentRequest;
+  readonly error?: ErenError;
   /** false si el SDK no está inicializado; el hook se puede montar igual. */
   readonly configured: boolean;
   /** Copia la URI al portapapeles. Devuelve false si no hay pedido o el navegador lo bloquea. */
@@ -18,21 +18,21 @@ export interface UseZeniPaymentRequestResult {
  * Construye el pedido de pago para un QR o copia manual. No necesita wallet:
  * el host puede mostrar el código y el pagador lo resuelve desde su billetera.
  */
-export function useZeniPaymentRequest(
-  zeni: ZeniPay | null,
+export function useErenPaymentRequest(
+  eren: ErenPay | null,
   params: PaymentRequestParams,
-): UseZeniPaymentRequestResult {
+): UseErenPaymentRequestResult {
   const { amount, currency, network } = params;
   const tokenAddress = params.token?.address;
   const tokenDecimals = params.token?.decimals;
 
-  const computed = useMemo((): Pick<UseZeniPaymentRequestResult, "status" | "request" | "error"> => {
-    if (zeni === null) {
+  const computed = useMemo((): Pick<UseErenPaymentRequestResult, "status" | "request" | "error"> => {
+    if (eren === null) {
       return { status: "INITIALIZING" };
     }
 
     try {
-      const request = zeni.generatePaymentRequest({
+      const request = eren.generatePaymentRequest({
         amount,
         currency,
         network,
@@ -43,7 +43,7 @@ export function useZeniPaymentRequest(
       return { status: "READY", request };
     } catch (caught) {
       const error =
-        caught instanceof ZeniError
+        caught instanceof ErenError
           ? caught
           : new ConfigError(
               caught instanceof Error
@@ -52,7 +52,7 @@ export function useZeniPaymentRequest(
             );
       return { status: "ERROR", error };
     }
-  }, [zeni, amount, currency, network, tokenAddress, tokenDecimals]);
+  }, [eren, amount, currency, network, tokenAddress, tokenDecimals]);
 
   const copy = useCallback(async (): Promise<boolean> => {
     const uri = computed.request?.uri;
@@ -72,7 +72,7 @@ export function useZeniPaymentRequest(
 
   return {
     ...computed,
-    configured: zeni !== null,
+    configured: eren !== null,
     copy,
   };
 }

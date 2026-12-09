@@ -1,12 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { InvalidAmountError } from "@zenipay/core";
-import type { PaymentRequestParams, ZeniPay, ZeniPaymentRequest } from "@zenipay/core";
-import { ZeniQRHost } from "../ZeniQRHost";
+import { InvalidAmountError } from "@erenpay/core";
+import type { PaymentRequestParams, ErenPay, ErenPaymentRequest } from "@erenpay/core";
+import { ErenQRHost } from "../ErenQRHost";
 
 const WALLET = "0x1111111111111111111111111111111111111111" as const;
 
-const REQUEST: ZeniPaymentRequest = {
+const REQUEST: ErenPaymentRequest = {
   uri: `ethereum:${WALLET}@84532?value=49000000000000000000`,
   network: "base",
   chainId: 84532,
@@ -16,9 +16,9 @@ const REQUEST: ZeniPaymentRequest = {
   recipient: WALLET,
 };
 
-function makeZeni(
+function makeEren(
   generatePaymentRequest = vi.fn((_params: PaymentRequestParams) => REQUEST),
-): ZeniPay {
+): ErenPay {
   return {
     environment: "dev",
     isTestnet: true,
@@ -30,7 +30,7 @@ function makeZeni(
     suggestChainSwitch: vi.fn(),
     generatePaymentRequest,
     charge: vi.fn(),
-  } as unknown as ZeniPay;
+  } as unknown as ErenPay;
 }
 
 const baseProps = {
@@ -41,13 +41,13 @@ const baseProps = {
 
 afterEach(cleanup);
 
-describe("ZeniQRHost", () => {
+describe("ErenQRHost", () => {
   it("renderiza el QR, el monto y la URI copiable", () => {
-    const { container } = render(<ZeniQRHost {...baseProps} zeni={makeZeni()} />);
+    const { container } = render(<ErenQRHost {...baseProps} eren={makeEren()} />);
 
-    const section = container.querySelector("[data-zeni-state]");
-    expect(section?.getAttribute("data-zeni-state")).toBe("READY");
-    expect(container.querySelector("[data-zeni-environment]")?.getAttribute("data-zeni-risk")).toBe(
+    const section = container.querySelector("[data-eren-state]");
+    expect(section?.getAttribute("data-eren-state")).toBe("READY");
+    expect(container.querySelector("[data-eren-environment]")?.getAttribute("data-eren-risk")).toBe(
       "true",
     );
     expect(container.querySelector("svg")).toBeTruthy();
@@ -65,7 +65,7 @@ describe("ZeniQRHost", () => {
       configurable: true,
     });
     const onCopy = vi.fn();
-    render(<ZeniQRHost {...baseProps} zeni={makeZeni()} onCopy={onCopy} />);
+    render(<ErenQRHost {...baseProps} eren={makeEren()} onCopy={onCopy} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Copiar código" }));
 
@@ -79,7 +79,7 @@ describe("ZeniQRHost", () => {
       value: { writeText: vi.fn(async () => Promise.reject(new Error("blocked"))) },
       configurable: true,
     });
-    render(<ZeniQRHost {...baseProps} zeni={makeZeni()} />);
+    render(<ErenQRHost {...baseProps} eren={makeEren()} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Copiar código" }));
 
@@ -89,7 +89,7 @@ describe("ZeniQRHost", () => {
   });
 
   it("monta sin SDK sin lanzar errores", () => {
-    render(<ZeniQRHost {...baseProps} zeni={null} />);
+    render(<ErenQRHost {...baseProps} eren={null} />);
 
     expect(screen.getByText("Generando el código de pago…")).toBeTruthy();
   });
@@ -98,9 +98,9 @@ describe("ZeniQRHost", () => {
     const generate = vi.fn(() => {
       throw new InvalidAmountError("Monto inválido: \"0\".");
     });
-    render(<ZeniQRHost {...baseProps} zeni={makeZeni(generate)} />);
+    render(<ErenQRHost {...baseProps} eren={makeEren(generate)} />);
 
     expect(screen.getByRole("alert").textContent).toContain("Monto inválido");
-    expect(screen.getByText(/ZENI-007_INVALID_AMOUNT/)).toBeTruthy();
+    expect(screen.getByText(/EREN-007_INVALID_AMOUNT/)).toBeTruthy();
   });
 });

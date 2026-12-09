@@ -1,43 +1,43 @@
-# @zenipay/core
+# @erenpay/core
 
 Non-custodial crypto payment engine embeddable in React/Next.js apps.
-The host app defines amount, network and asset; ZeniPay executes or prepares
+The host app defines amount, network and asset; ErenPay executes or prepares
 the transfer **without custody and without a central server**. Critical
-configuration is read from **environment variables** (`ZENIPAY_*`): no
+configuration is read from **environment variables** (`ERENPAY_*`): no
 hot-swappable admin config, and no keys inside the SDK.
 
 > Philosophy: payments open to any crypto/network the host configures via
 > `.env`. Stablecoins are the likely use case, not the niche. Subscriptions —
 > when they arrive — stay limited to EVM stablecoins.
 
-- Repository: https://github.com/nicoalama/zenipay
-- Web documentation: https://zenipay.vercel.app/docs
+- Repository: https://github.com/nicoalama/erenpay
+- Web documentation: https://erenpay.vercel.app/docs
 - License: MIT · Node.js 18+
 
 ## Installation
 
 ```bash
-npm install @zenipay/core
-# npm install @zenipay/react   # optional: React hooks and components
+npm install @erenpay/core
+# npm install @erenpay/react   # optional: React hooks and components
 ```
 
 ## Quickstart (EVM)
 
 ```env
-ZENIPAY_ENV=testnet
-ZENIPAY_BASE_ENABLED=true
-ZENIPAY_BASE_WALLET=0xYourReceivingWallet
+ERENPAY_ENV=testnet
+ERENPAY_BASE_ENABLED=true
+ERENPAY_BASE_WALLET=0xYourReceivingWallet
 ```
 
 ```ts
-import { createZeniPay } from "@zenipay/core";
+import { createErenPay } from "@erenpay/core";
 
-const zeni = createZeniPay();
-console.log(zeni.environment); // "testnet" | "prod"
+const eren = createErenPay();
+console.log(eren.environment); // "testnet" | "prod"
 
-const payment = await zeni.charge(
+const payment = await eren.charge(
   { amount: "49.00", currency: "USDC", network: "base", referenceId: "ord_12345" },
-  { wallet }, // ZeniWallet adapted by the host (MetaMask, WalletConnect, etc.)
+  { wallet }, // ErenWallet adapted by the host (MetaMask, WalletConnect, etc.)
 );
 ```
 
@@ -49,7 +49,7 @@ const payment = await zeni.charge(
   explicitly.
 - Network and balance are validated before signing
   (`checkPaymentReadiness()` → `READY | CHAIN_MISMATCH | INSUFFICIENT_FUNDS`).
-- Typed errors (`ZeniError` with `code`, `type` and `retryable`):
+- Typed errors (`ErenError` with `code`, `type` and `retryable`):
   `UserRejectionError`, `InsufficientFundsError`, `ChainMismatchError`,
   `MissingTokenError`, `UnsupportedCurrencyError`, `IdempotencyError`,
   `NetworkError`, `TransactionError`, among others.
@@ -66,7 +66,7 @@ for a single process.
 ### QR without a connected wallet
 
 ```ts
-const request = zeni.generatePaymentRequest({
+const request = eren.generatePaymentRequest({
   amount: "49.00", currency: "ETH", network: "base",
 });
 request.uri; // EIP-681: ethereum:<wallet>@<chainId>?value=<wei>
@@ -75,7 +75,7 @@ request.uri; // EIP-681: ethereum:<wallet>@<chainId>?value=<wei>
 ### On-chain verification (on the host's server)
 
 ```ts
-const verification = await zeni.verifyPayment({
+const verification = await eren.verifyPayment({
   transactionHash: "0x…",
   expectedAmount: "49.00",
   referenceId: "ord_12345",
@@ -90,7 +90,7 @@ token and confirmations against the chain before delivering the order.
 
 ## Supported networks
 
-Always start on **testnet** (`ZENIPAY_ENV=testnet`).
+Always start on **testnet** (`ERENPAY_ENV=testnet`).
 
 | Family | Networks | Testnet | How it is paid | Verification |
 |---|---|---|---|---|
@@ -103,10 +103,10 @@ Always start on **testnet** (`ZENIPAY_ENV=testnet`).
 Tree-shakable subpaths per family (you only ship the weight you import):
 
 ```ts
-import { createSolanaAdapter } from "@zenipay/core/solana";
-import { createTronAdapter, createTronGridClient } from "@zenipay/core/tron";
-import { createBitcoinAdapter, createEsploraClient } from "@zenipay/core/bitcoin";
-import { createLightningAdapter, createLnbitsExecutor } from "@zenipay/core/lightning";
+import { createSolanaAdapter } from "@erenpay/core/solana";
+import { createTronAdapter, createTronGridClient } from "@erenpay/core/tron";
+import { createBitcoinAdapter, createEsploraClient } from "@erenpay/core/bitcoin";
+import { createLightningAdapter, createLnbitsExecutor } from "@erenpay/core/lightning";
 ```
 
 ```ts
@@ -128,7 +128,7 @@ await lightning.createPaymentRequest({ amount: "0.001", memo: "Order 123" });
 
 ## Environment variables
 
-One `ZENIPAY_<NETWORK>_*` block per network/family. General rule: per
+One `ERENPAY_<NETWORK>_*` block per network/family. General rule: per
 enabled network, `_ENABLED` + `_WALLET` are required (except Lightning,
 `_ENABLED` only); the endpoint and `_CURRENCIES` are optional. Everything
 else — the signing wallet, token mint/contract and decimals, the LNbits
@@ -137,46 +137,46 @@ private key, ever).
 
 | Variable | Required | Notes |
 |---|---|---|
-| `ZENIPAY_ENV` | **Yes, always** | `testnet` or `prod`; selects the environment for **all** families (there is no per-network switch) |
-| `ZENIPAY_DEFAULT_CHAIN` | No | Default EVM network when a charge does not specify one; must be enabled |
-| `ZENIPAY_<NETWORK>_ENABLED` | To use the network | `true`/`false`. `createZeniPay()` requires at least one enabled EVM network |
-| `ZENIPAY_<NETWORK>_WALLET` | Yes, if enabled (except Lightning) | Public receiving address: EVM `0x…`, Solana base58, Tron `T…`, Bitcoin |
-| `ZENIPAY_<NETWORK>_RPC_URL` | No | Your own endpoint; if omitted, the network's public default is used (development only) |
-| `ZENIPAY_<NETWORK>_CURRENCIES` | No | Comma-separated list; per-network defaults if omitted |
+| `ERENPAY_ENV` | **Yes, always** | `testnet` or `prod`; selects the environment for **all** families (there is no per-network switch) |
+| `ERENPAY_DEFAULT_CHAIN` | No | Default EVM network when a charge does not specify one; must be enabled |
+| `ERENPAY_<NETWORK>_ENABLED` | To use the network | `true`/`false`. `createErenPay()` requires at least one enabled EVM network |
+| `ERENPAY_<NETWORK>_WALLET` | Yes, if enabled (except Lightning) | Public receiving address: EVM `0x…`, Solana base58, Tron `T…`, Bitcoin |
+| `ERENPAY_<NETWORK>_RPC_URL` | No | Your own endpoint; if omitted, the network's public default is used (development only) |
+| `ERENPAY_<NETWORK>_CURRENCIES` | No | Comma-separated list; per-network defaults if omitted |
 
 The endpoint name changes per family: `_RPC_URL` on EVM and Solana,
-`ZENIPAY_TRON_NODE_URL` on Tron, `ZENIPAY_BITCOIN_EXPLORER_API_URL` on
+`ERENPAY_TRON_NODE_URL` on Tron, `ERENPAY_BITCOIN_EXPLORER_API_URL` on
 Bitcoin. Lightning carries no wallet in `.env`: only
-`ZENIPAY_LIGHTNING_ENABLED` (plus optional `_CURRENCIES`) and the executor
+`ERENPAY_LIGHTNING_ENABLED` (plus optional `_CURRENCIES`) and the executor
 injected in code.
 
 ```env
 # Solana (testnet = devnet)
-ZENIPAY_SOLANA_ENABLED=true
-ZENIPAY_SOLANA_WALLET=YourPublicBase58Address
-ZENIPAY_SOLANA_RPC_URL=https://api.devnet.solana.com
-ZENIPAY_SOLANA_CURRENCIES=SOL,USDC
+ERENPAY_SOLANA_ENABLED=true
+ERENPAY_SOLANA_WALLET=YourPublicBase58Address
+ERENPAY_SOLANA_RPC_URL=https://api.devnet.solana.com
+ERENPAY_SOLANA_CURRENCIES=SOL,USDC
 
 # Tron (testnet = Nile)
-ZENIPAY_TRON_ENABLED=true
-ZENIPAY_TRON_WALLET=YourT...Address
-ZENIPAY_TRON_NODE_URL=https://nile.trongrid.io
-ZENIPAY_TRON_CURRENCIES=TRX,USDT
+ERENPAY_TRON_ENABLED=true
+ERENPAY_TRON_WALLET=YourT...Address
+ERENPAY_TRON_NODE_URL=https://nile.trongrid.io
+ERENPAY_TRON_CURRENCIES=TRX,USDT
 
 # Bitcoin (testnet)
-ZENIPAY_BITCOIN_ENABLED=true
-ZENIPAY_BITCOIN_WALLET=bc1...
-ZENIPAY_BITCOIN_EXPLORER_API_URL=https://blockstream.info/testnet/api
+ERENPAY_BITCOIN_ENABLED=true
+ERENPAY_BITCOIN_WALLET=bc1...
+ERENPAY_BITCOIN_EXPLORER_API_URL=https://blockstream.info/testnet/api
 
 # Lightning (no wallet in .env: charges against the host's node/LNbits)
-ZENIPAY_LIGHTNING_ENABLED=true
-ZENIPAY_LIGHTNING_CURRENCIES=BTC
+ERENPAY_LIGHTNING_ENABLED=true
+ERENPAY_LIGHTNING_CURRENCIES=BTC
 ```
 
 See the full commented block in
-[`packages/core/.env.example`](https://github.com/nicoalama/zenipay/blob/main/packages/core/.env.example)
+[`packages/core/.env.example`](https://github.com/nicoalama/erenpay/blob/main/packages/core/.env.example)
 and the step-by-step guide in
-[`docs/multichain-enablement.md`](https://github.com/nicoalama/zenipay/blob/main/docs/multichain-enablement.md).
+[`docs/multichain-enablement.md`](https://github.com/nicoalama/erenpay/blob/main/docs/multichain-enablement.md).
 
 ## Limits (current scope)
 
@@ -187,7 +187,7 @@ and the step-by-step guide in
   (`verifyPayment`); the design (indexer + signed webhooks) is in progress
   and its implementation is tracked separately.
 - No bridge and no swap: every payment settles on its own network.
-- **Non-custodial, always**: ZeniPay never stores keys or funds. On
+- **Non-custodial, always**: ErenPay never stores keys or funds. On
   Lightning it charges against the host's node and settlement is verified
   against that same executor.
 
@@ -200,4 +200,4 @@ pnpm build && pnpm typecheck && pnpm test
 
 ## License
 
-MIT — see [LICENSE](https://github.com/nicoalama/zenipay/blob/main/LICENSE).
+MIT — see [LICENSE](https://github.com/nicoalama/erenpay/blob/main/LICENSE).

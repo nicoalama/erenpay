@@ -1,11 +1,11 @@
 {
-  "name": "@zenipay/core",
+  "name": "@erenpay/core",
   "version": "0.0.0",
   "description": "Motor de cobros cripto non-custodial y embebible para apps React/Next.js",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nicoalama/zenipay.git",
+    "url": "git+https://github.com/nicoalama/erenpay.git",
     "directory": "packages/core"
   },
   "publishConfig": {

@@ -7,7 +7,7 @@ import type { AdapterVerification, ChainFamilyAdapter, PrepareTransferParams } f
  * (su nodo LND o servicio tipo LNbits) porque Lightning no tiene wallet del
  * usuario firmando una transferencia al comercio. Sin executor no hay
  * Lightning: nunca se simula. Frase de custodia para la doc: "En Lightning,
- * ZeniPay no custodia fondos ni claves: cobra contra el nodo del host, y la
+ * ErenPay no custodia fondos ni claves: cobra contra el nodo del host, y la
  * liquidación se verifica contra ese mismo executor."
  */
 export interface LightningInvoice {
@@ -54,7 +54,7 @@ export function createLnbitsExecutor(input: {
         body: JSON.stringify({
           out: false,
           amount: amountSats.toString(),
-          memo: memo ?? "ZeniPay",
+          memo: memo ?? "ErenPay",
           ...(expirySeconds !== undefined ? { expiry: expirySeconds } : {}),
         }),
       });
@@ -88,7 +88,7 @@ export class LightningAdapter implements ChainFamilyAdapter {
   private requireExecutor(): LightningExecutor {
     if (this.executor === undefined) {
       throw new Error(
-        "Lightning requiere un executor del host (su nodo LND/LNbits). ZeniPay no custodia fondos ni claves: sin executor no hay Lightning.",
+        "Lightning requiere un executor del host (su nodo LND/LNbits). ErenPay no custodia fondos ni claves: sin executor no hay Lightning.",
       );
     }
     return this.executor;

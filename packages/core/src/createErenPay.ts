@@ -16,27 +16,27 @@ import type {
   PaymentRequestParams,
   VerifyPaymentOptions,
   VerifyPaymentParams,
-  ZeniChainConfig,
-  ZeniChainKey,
-  ZeniChainSwitchSuggestion,
-  ZeniConfig,
-  ZeniPay,
-  ZeniPaymentReadiness,
-  ZeniPaymentRequest,
-  ZeniVerificationResult,
-  ZeniWarning,
+  ErenChainConfig,
+  ErenChainKey,
+  ErenChainSwitchSuggestion,
+  ErenConfig,
+  ErenPay,
+  ErenPaymentReadiness,
+  ErenPaymentRequest,
+  ErenVerificationResult,
+  ErenWarning,
 } from "./types";
 
-export interface CreateZeniPayOptions {
+export interface CreateErenPayOptions {
   /** Recibe cada advertencia de configuración (RPC o monedas por defecto). */
-  readonly onWarning?: (warning: ZeniWarning) => void;
+  readonly onWarning?: (warning: ErenWarning) => void;
   /** Destino de logs cuando no se provee `onWarning`. Por defecto, `console`. */
   readonly logger?: { warn: (message: string) => void };
   /** Ignora la caché de configuración. Solo para tests. */
   readonly force?: boolean;
 }
 
-class ZeniPayRuntime implements ZeniPay {
+class ErenPayRuntime implements ErenPay {
   readonly environment;
   readonly isTestnet;
   readonly config;
@@ -46,18 +46,18 @@ class ZeniPayRuntime implements ZeniPay {
   /** Idempotencia de verificaciones, compartida entre verificaciones de esta instancia. */
   private readonly verificationStore = new InMemoryVerificationStore();
 
-  constructor(config: ZeniConfig, safeMode: boolean) {
+  constructor(config: ErenConfig, safeMode: boolean) {
     this.config = config;
     this.environment = config.environment;
     this.isTestnet = config.isTestnet;
     this.safeMode = safeMode;
   }
 
-  getConfig(): ZeniConfig {
+  getConfig(): ErenConfig {
     return this.config;
   }
 
-  getChain(key: ZeniChainKey): ZeniChainConfig {
+  getChain(key: ErenChainKey): ErenChainConfig {
     const chain = this.config.chains[key];
     if (chain === undefined) {
       const definition = CHAIN_DEFINITIONS[key];
@@ -69,7 +69,7 @@ class ZeniPayRuntime implements ZeniPay {
     return chain;
   }
 
-  suggestChainSwitch(network: ZeniChainKey): ZeniChainSwitchSuggestion {
+  suggestChainSwitch(network: ErenChainKey): ErenChainSwitchSuggestion {
     const chain = this.getChain(network);
     return {
       network,
@@ -80,14 +80,14 @@ class ZeniPayRuntime implements ZeniPay {
     };
   }
 
-  generatePaymentRequest(params: PaymentRequestParams): ZeniPaymentRequest {
+  generatePaymentRequest(params: PaymentRequestParams): ErenPaymentRequest {
     return generatePaymentRequest(this.config, params);
   }
 
   async checkPaymentReadiness(
     params: ChargeParams,
     options: ChargeOptions,
-  ): Promise<ZeniPaymentReadiness> {
+  ): Promise<ErenPaymentReadiness> {
     return checkPaymentReadiness(this.config, params, options);
   }
 
@@ -98,7 +98,7 @@ class ZeniPayRuntime implements ZeniPay {
   async verifyPayment(
     params: VerifyPaymentParams,
     options: VerifyPaymentOptions = {},
-  ): Promise<ZeniVerificationResult> {
+  ): Promise<ErenVerificationResult> {
     const withStore =
       options.store === undefined ? { ...options, store: this.verificationStore } : options;
     return verifyPayment(this.config, params, withStore);
@@ -110,7 +110,7 @@ class ZeniPayRuntime implements ZeniPay {
  * acepta configuración en runtime ni consulta red, base de datos o blockchain.
  * Si falta una variable crítica lanza un error y el SDK no arranca.
  */
-export function createZeniPay(options: CreateZeniPayOptions = {}): ZeniPay {
+export function createErenPay(options: CreateErenPayOptions = {}): ErenPay {
   const config = options.force === true ? getConfig({ force: true }) : getConfig();
   const warnings = getConfigWarnings();
 
@@ -118,9 +118,9 @@ export function createZeniPay(options: CreateZeniPayOptions = {}): ZeniPay {
     if (options.onWarning !== undefined) {
       options.onWarning(warning);
     } else {
-      (options.logger ?? console).warn(`[zenipay] ${warning.message}`);
+      (options.logger ?? console).warn(`[erenpay] ${warning.message}`);
     }
   }
 
-  return new ZeniPayRuntime(config, warnings.length > 0);
+  return new ErenPayRuntime(config, warnings.length > 0);
 }

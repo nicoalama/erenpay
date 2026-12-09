@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import type { ZeniChainKey, ZeniPay, ZeniTokenInfo } from "@zenipay/core";
-import { useZeniPaymentRequest } from "./useZeniPaymentRequest";
-import { ZeniEnvironmentBadge } from "./ZeniEnvironmentBadge";
+import type { ErenChainKey, ErenPay, ErenTokenInfo } from "@erenpay/core";
+import { useErenPaymentRequest } from "./useErenPaymentRequest";
+import { ErenEnvironmentBadge } from "./ErenEnvironmentBadge";
 
-export type ZeniQRHostState = "INITIALIZING" | "READY" | "ERROR";
+export type ErenQRHostState = "INITIALIZING" | "READY" | "ERROR";
 
-export interface ZeniQRHostLabels {
+export interface ErenQRHostLabels {
   readonly title: string;
   readonly initializing: string;
   readonly instructions: string;
@@ -19,24 +19,24 @@ export interface ZeniQRHostLabels {
   readonly error: string;
 }
 
-export interface ZeniQRHostProps {
-  /** Instancia devuelta por `createZeniPay()`. Puede ser `null` mientras carga. */
-  readonly zeni: ZeniPay | null;
+export interface ErenQRHostProps {
+  /** Instancia devuelta por `createErenPay()`. Puede ser `null` mientras carga. */
+  readonly eren: ErenPay | null;
   /** Monto en unidades humanas, como string. */
   readonly amount: string;
   readonly currency: string;
-  readonly network: ZeniChainKey;
+  readonly network: ErenChainKey;
   /** Requerido para ERC-20; omitido para la moneda nativa. */
-  readonly token?: ZeniTokenInfo;
+  readonly token?: ErenTokenInfo;
   /** Lado del QR en píxeles. */
   readonly size?: number;
-  readonly labels?: Partial<ZeniQRHostLabels>;
+  readonly labels?: Partial<ErenQRHostLabels>;
   readonly onCopy?: (uri: string) => void;
   readonly className?: string;
   readonly style?: CSSProperties;
 }
 
-const DEFAULT_LABELS: ZeniQRHostLabels = {
+const DEFAULT_LABELS: ErenQRHostLabels = {
   title: "Pagá escaneando este código",
   initializing: "Generando el código de pago…",
   instructions:
@@ -54,9 +54,9 @@ const DEFAULT_LABELS: ZeniQRHostLabels = {
  * para pagar desde su propia billetera. La verificación on-chain no forma
  * parte de este componente.
  */
-export function ZeniQRHost(props: ZeniQRHostProps) {
+export function ErenQRHost(props: ErenQRHostProps) {
   const labels = { ...DEFAULT_LABELS, ...props.labels };
-  const { status, request, error, copy } = useZeniPaymentRequest(props.zeni, {
+  const { status, request, error, copy } = useErenPaymentRequest(props.eren, {
     amount: props.amount,
     currency: props.currency,
     network: props.network,
@@ -77,20 +77,20 @@ export function ZeniQRHost(props: ZeniQRHostProps) {
     }
   }, [copy, onCopy, request]);
 
-  const uiState: ZeniQRHostState =
-    props.zeni === null ? "INITIALIZING" : status === "ERROR" ? "ERROR" : "READY";
+  const uiState: ErenQRHostState =
+    props.eren === null ? "INITIALIZING" : status === "ERROR" ? "ERROR" : "READY";
 
   return (
     <section
       className={props.className}
       style={props.style}
-      data-zeni-state={uiState}
+      data-eren-state={uiState}
       aria-live="polite"
     >
-      {props.zeni !== null && (
-        <ZeniEnvironmentBadge
-          environment={props.zeni.environment}
-          isTestnet={props.zeni.isTestnet}
+      {props.eren !== null && (
+        <ErenEnvironmentBadge
+          environment={props.eren.environment}
+          isTestnet={props.eren.isTestnet}
         />
       )}
       <h2>{labels.title}</h2>

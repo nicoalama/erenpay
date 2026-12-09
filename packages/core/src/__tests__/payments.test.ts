@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { resolveConfigFromEnv } from "../config/env";
 import type {
   ReferenceMeta,
-  ZeniConfig,
-  ZeniTokenInfo,
-  ZeniWallet,
+  ErenConfig,
+  ErenTokenInfo,
+  ErenWallet,
 } from "../types";
 import { formatAmount, parseAmount } from "../payments/amount";
 import {
@@ -43,20 +43,20 @@ const WALLET = "0x1111111111111111111111111111111111111111" as const;
 const TOKEN = "0x2222222222222222222222222222222222222222" as const;
 const HASH = `0x${"b".repeat(64)}` as const;
 
-function makeConfig(overrides: Record<string, string> = {}): ZeniConfig {
+function makeConfig(overrides: Record<string, string> = {}): ErenConfig {
   return resolveConfigFromEnv({
-    ZENIPAY_ENV: "testnet",
-    ZENIPAY_BASE_ENABLED: "true",
-    ZENIPAY_BASE_WALLET: WALLET,
-    ZENIPAY_BASE_RPC_URL: "https://rpc.example.com",
-    ZENIPAY_BASE_CURRENCIES: "USDC,ETH",
+    ERENPAY_ENV: "testnet",
+    ERENPAY_BASE_ENABLED: "true",
+    ERENPAY_BASE_WALLET: WALLET,
+    ERENPAY_BASE_RPC_URL: "https://rpc.example.com",
+    ERENPAY_BASE_CURRENCIES: "USDC,ETH",
     ...overrides,
   }).config;
 }
 
-const USDC: ZeniTokenInfo = { address: TOKEN, decimals: 6 };
+const USDC: ErenTokenInfo = { address: TOKEN, decimals: 6 };
 
-function makeWallet(overrides: Partial<ZeniWallet> = {}): ZeniWallet {
+function makeWallet(overrides: Partial<ErenWallet> = {}): ErenWallet {
   return {
     getChainId: vi.fn(async () => 84532),
     sendTransaction: vi.fn(async () => HASH),
@@ -140,7 +140,7 @@ describe("mapWalletError", () => {
     expect(mapWalletError(new Error("algo raro"))).toBeInstanceOf(UnknownWalletError);
   });
 
-  it("devuelve el mismo error si ya es ZeniError", () => {
+  it("devuelve el mismo error si ya es ErenError", () => {
     const error = new UserRejectionError();
     expect(mapWalletError(error)).toBe(error);
   });
@@ -232,22 +232,22 @@ describe("preparePayment", () => {
     // USDC sin token explícito usa el USDC verificado de Base Sepolia.
     const withDefault = preparePayment(config, {
       ...tokenParams("b"),
-      token: undefined as unknown as ZeniTokenInfo,
+      token: undefined as unknown as ErenTokenInfo,
     });
     expect(withDefault.token?.address).toBe("0x036cbd53842c5426634e7929541ec2318f3dcf7e");
 
     // En Polygon Amoy no hay USDC verificado: el token sigue siendo obligatorio.
     const polygonConfig = makeConfig({
-      ZENIPAY_POLYGON_ENABLED: "true",
-      ZENIPAY_POLYGON_WALLET: WALLET,
-      ZENIPAY_POLYGON_RPC_URL: "https://rpc.example.com",
-      ZENIPAY_POLYGON_CURRENCIES: "USDC,POL",
+      ERENPAY_POLYGON_ENABLED: "true",
+      ERENPAY_POLYGON_WALLET: WALLET,
+      ERENPAY_POLYGON_RPC_URL: "https://rpc.example.com",
+      ERENPAY_POLYGON_CURRENCIES: "USDC,POL",
     });
     expect(() =>
       preparePayment(polygonConfig, {
         ...tokenParams("b2"),
         network: "polygon",
-        token: undefined as unknown as ZeniTokenInfo,
+        token: undefined as unknown as ErenTokenInfo,
       }),
     ).toThrowError(MissingTokenError);
 

@@ -1,11 +1,11 @@
 {
-  "name": "@zenipay/react",
+  "name": "@erenpay/react",
   "version": "0.0.0",
-  "description": "Hooks y componentes React para ZeniPay",
+  "description": "Hooks y componentes React para ErenPay",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nicoalama/zenipay.git",
+    "url": "git+https://github.com/nicoalama/erenpay.git",
     "directory": "packages/react"
   },
   "publishConfig": {
@@ -36,7 +36,7 @@
   },
   "dependencies": {
     "qrcode.react": "^4.2.0",
-    "@zenipay/core": "workspace:*"
+    "@erenpay/core": "workspace:*"
   },
   "peerDependencies": {
     "react": ">=18",

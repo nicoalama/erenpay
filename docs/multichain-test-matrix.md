@@ -49,8 +49,8 @@ env vars. Evidencia por caso: captura o link al explorador de la tx.
 
 | ID | Caso | Precondición | Pasos | Resultado esperado |
 |----|------|--------------|-------|--------------------|
-| F-01 | Selector de red por habilitación | Solo `ZENIPAY_ETHEREUM_ENABLED=true` | Abrir `/playground` y mirar el panel de configuración | El selector lista únicamente Sepolia (11155111); ninguna red deshabilitada aparece |
-| F-02 | Habilitar Base Sepolia | `ZENIPAY_BASE_ENABLED=true` + `ZENIPAY_BASE_WALLET`, redeploy | Abrir playground, seleccionar Base Sepolia | Aparece "Base Sepolia · 84532"; status bar, balances y explorador pasan a Base |
+| F-01 | Selector de red por habilitación | Solo `ERENPAY_ETHEREUM_ENABLED=true` | Abrir `/playground` y mirar el panel de configuración | El selector lista únicamente Sepolia (11155111); ninguna red deshabilitada aparece |
+| F-02 | Habilitar Base Sepolia | `ERENPAY_BASE_ENABLED=true` + `ERENPAY_BASE_WALLET`, redeploy | Abrir playground, seleccionar Base Sepolia | Aparece "Base Sepolia · 84532"; status bar, balances y explorador pasan a Base |
 | F-03 | Pago QR exitoso en Sepolia | Wallet con USDC Sepolia + ETH | Modo QR-only: escanear con wallet móvil y pagar el monto exacto | El balance USDC receptor sube exactamente el monto; link válido a `sepolia.etherscan.io` |
 | F-04 | Checkout completo con detección | Ídem F-03 | Modo checkout: pagar → esperar | Flujo LOADING→…→CONFIRMED en la consola; se muestra "View transaction" con hash real |
 | F-05 | Verify de pago válido | Hash de un pago confirmado (F-03/F-04) | Modo verify: pegar el hash | Filas Mined/Token/Recipient/Amount en verde; confirmaciones ≥ 1; log `verify: VALID` |
@@ -61,9 +61,9 @@ env vars. Evidencia por caso: captura o link al explorador de la tx.
 | F-10 | `referenceId` duplicado | Pago ya completado con un ID | Repetir `charge` con el mismo ID y monto | No se genera un segundo cobro; devuelve el resultado previo |
 | F-11 | `referenceId` reusado con otros datos | Ídem F-10 | Repetir con distinto monto o distinta red | Rechazado (alcance global #60); ningún cobro nuevo |
 | F-12 | Red no habilitada por config | Base deshabilitada | `charge`/`verifyPayment` con `network: "base"` vía SDK | Error de configuración; la red no existe para el SDK |
-| F-13 | Badge y entorno testnet | `ZENIPAY_ENV=testnet` | Abrir home y playground | Badge "Testnet" visible; status bar muestra `testnet` (nunca prod en esta fase) |
-| F-14 | Amoy sin token configurado | `ZENIPAY_POLYGON_ENABLED=true`, sin `NEXT_PUBLIC_ZENIPAY_POLYGON_USDC_TOKEN` | Seleccionar Polygon Amoy en modo QR | No se genera QR; aviso indicando la variable faltante |
-| F-15 | Amoy con token explícito | `NEXT_PUBLIC_ZENIPAY_POLYGON_USDC_TOKEN` seteado (contrato USDC de Amoy) | Seleccionar Amoy, pagar con wallet fondeada en Amoy | QR EIP-681 válido contra ese contrato; detección y balance funcionan igual que F-03 |
+| F-13 | Badge y entorno testnet | `ERENPAY_ENV=testnet` | Abrir home y playground | Badge "Testnet" visible; status bar muestra `testnet` (nunca prod en esta fase) |
+| F-14 | Amoy sin token configurado | `ERENPAY_POLYGON_ENABLED=true`, sin `NEXT_PUBLIC_ERENPAY_POLYGON_USDC_TOKEN` | Seleccionar Polygon Amoy en modo QR | No se genera QR; aviso indicando la variable faltante |
+| F-15 | Amoy con token explícito | `NEXT_PUBLIC_ERENPAY_POLYGON_USDC_TOKEN` seteado (contrato USDC de Amoy) | Seleccionar Amoy, pagar con wallet fondeada en Amoy | QR EIP-681 válido contra ese contrato; detección y balance funcionan igual que F-03 |
 | F-16 | Límites visibles de alcance | — | Revisar playground y `/docs/networks` | Texto claro: pagos únicos en toda red habilitada; suscripciones (v1.2.0) solo EVM/ERC-20; el pagador paga el gas |
 
 Prioridad: F-03, F-04, F-05, F-10 y F-11 son bloqueantes (dinero e
