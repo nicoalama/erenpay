@@ -11,7 +11,7 @@ import { SolanaAdapter, buildSolanaPayUri } from "../adapters/solana";
 import { TronAdapter, normalizeTronAddress } from "../adapters/tron";
 import { BitcoinAdapter, buildBip21Uri } from "../adapters/bitcoin";
 import { LightningAdapter } from "../adapters/lightning";
-import type { ZeniRpcClient } from "../types";
+import type { ErenRpcClient } from "../types";
 
 const WALLET_0X = "0x1111111111111111111111111111111111111111";
 const SOL_WALLET = "1111111111111111111111111111111111";
@@ -27,11 +27,11 @@ describe("BSC built-in (#65)", () => {
     expect(explorerTxUrl("bsc", true, "0xabc")).toBe("https://testnet.bscscan.com/tx/0xabc");
   });
 
-  it("se habilita solo con ZENIPAY_BSC_* en testnet", () => {
+  it("se habilita solo con ERENPAY_BSC_* en testnet", () => {
     const { config } = resolveConfigFromEnv({
-      ZENIPAY_ENV: "testnet",
-      ZENIPAY_BSC_ENABLED: "true",
-      ZENIPAY_BSC_WALLET: WALLET_0X,
+      ERENPAY_ENV: "testnet",
+      ERENPAY_BSC_ENABLED: "true",
+      ERENPAY_BSC_WALLET: WALLET_0X,
     });
     expect(config.enabledChains).toEqual(["bsc"]);
     expect(config.chains.bsc?.currencies).toContain("BNB");
@@ -46,7 +46,7 @@ describe("BSC built-in (#65)", () => {
 describe("envs no-EVM", () => {
   it("Solana devnet en testnet con wallet base58", () => {
     const cfg = resolveSolanaConfigFromEnv(
-      { ZENIPAY_SOLANA_ENABLED: "true", ZENIPAY_SOLANA_WALLET: SOL_WALLET },
+      { ERENPAY_SOLANA_ENABLED: "true", ERENPAY_SOLANA_WALLET: SOL_WALLET },
       true,
     );
     expect(cfg?.cluster).toBe("devnet");
@@ -55,27 +55,27 @@ describe("envs no-EVM", () => {
 
   it("Solana rechaza wallet 0x EVM", () => {
     expect(() =>
-      resolveSolanaConfigFromEnv({ ZENIPAY_SOLANA_ENABLED: "true", ZENIPAY_SOLANA_WALLET: WALLET_0X }, true),
+      resolveSolanaConfigFromEnv({ ERENPAY_SOLANA_ENABLED: "true", ERENPAY_SOLANA_WALLET: WALLET_0X }, true),
     ).toThrow(/base58/);
   });
 
   it("Tron Nile en testnet y exige dirección T…", () => {
-    const cfg = resolveTronConfigFromEnv({ ZENIPAY_TRON_ENABLED: "true", ZENIPAY_TRON_WALLET: TRON_WALLET }, true);
+    const cfg = resolveTronConfigFromEnv({ ERENPAY_TRON_ENABLED: "true", ERENPAY_TRON_WALLET: TRON_WALLET }, true);
     expect(cfg?.tronNetwork).toBe("nile");
     expect(() =>
-      resolveTronConfigFromEnv({ ZENIPAY_TRON_ENABLED: "true", ZENIPAY_TRON_WALLET: SOL_WALLET }, true),
+      resolveTronConfigFromEnv({ ERENPAY_TRON_ENABLED: "true", ERENPAY_TRON_WALLET: SOL_WALLET }, true),
     ).toThrow(/Tron/);
   });
 
   it("Bitcoin y Lightning", () => {
-    expect(resolveBitcoinConfigFromEnv({ ZENIPAY_BITCOIN_ENABLED: "true", ZENIPAY_BITCOIN_WALLET: BTC_WALLET }, true)?.bitcoinNetwork).toBe("testnet");
-    expect(resolveLightningConfigFromEnv({ ZENIPAY_LIGHTNING_ENABLED: "true" })?.currencies).toEqual(["BTC"]);
+    expect(resolveBitcoinConfigFromEnv({ ERENPAY_BITCOIN_ENABLED: "true", ERENPAY_BITCOIN_WALLET: BTC_WALLET }, true)?.bitcoinNetwork).toBe("testnet");
+    expect(resolveLightningConfigFromEnv({ ERENPAY_LIGHTNING_ENABLED: "true" })?.currencies).toEqual(["BTC"]);
     expect(resolveLightningConfigFromEnv({})).toBeUndefined();
   });
 });
 
 describe("Solana (#57, método A)", () => {
-  const config = resolveSolanaConfigFromEnv({ ZENIPAY_SOLANA_ENABLED: "true", ZENIPAY_SOLANA_WALLET: SOL_WALLET }, true)!;
+  const config = resolveSolanaConfigFromEnv({ ERENPAY_SOLANA_ENABLED: "true", ERENPAY_SOLANA_WALLET: SOL_WALLET }, true)!;
   const wallet = {
     getAddress: vi.fn(async () => "Sender111111111111111111111111111111111"),
     signAndSendTransaction: vi.fn(async (_payload: unknown) => "5".repeat(64)),
@@ -104,7 +104,7 @@ describe("Solana (#57, método A)", () => {
   });
 
   it("verify: confirmed + transferParsed al destino = VALID; monto menor = INVALID; sin status = PENDING", async () => {
-    const rpcOk: ZeniRpcClient = {
+    const rpcOk: ErenRpcClient = {
       request: vi.fn(async (method: string) => {
         if (method === "getSignatureStatuses") return { value: [{ confirmationStatus: "confirmed", err: null }] };
         return {
@@ -119,14 +119,14 @@ describe("Solana (#57, método A)", () => {
     expect((await adapter.verifyTransfer({ network: "solana", reference: "sig", expectedAmountBaseUnits: 2_000_000_000n, expectedRecipient: SOL_WALLET })).status).toBe("VALID");
     expect((await adapter.verifyTransfer({ network: "solana", reference: "sig", expectedAmountBaseUnits: 3_000_000_000n, expectedRecipient: SOL_WALLET })).status).toBe("INVALID");
 
-    const rpcPending: ZeniRpcClient = { request: vi.fn(async () => ({ value: [null] })) };
+    const rpcPending: ErenRpcClient = { request: vi.fn(async () => ({ value: [null] })) };
     const pending = new SolanaAdapter(config, rpcPending);
     expect((await pending.verifyTransfer({ network: "solana", reference: "sig", expectedAmountBaseUnits: 1n, expectedRecipient: SOL_WALLET })).status).toBe("PENDING");
   });
 });
 
 describe("Tron (#66)", () => {
-  const config = resolveTronConfigFromEnv({ ZENIPAY_TRON_ENABLED: "true", ZENIPAY_TRON_WALLET: TRON_WALLET }, true)!;
+  const config = resolveTronConfigFromEnv({ ERENPAY_TRON_ENABLED: "true", ERENPAY_TRON_WALLET: TRON_WALLET }, true)!;
   const wallet = {
     getAddress: vi.fn(async () => TRON_WALLET),
     signTransaction: vi.fn(async (_payload: unknown) => "ab".repeat(32)),
@@ -171,7 +171,7 @@ describe("Tron (#66)", () => {
 });
 
 describe("Bitcoin on-chain (#58)", () => {
-  const config = resolveBitcoinConfigFromEnv({ ZENIPAY_BITCOIN_ENABLED: "true", ZENIPAY_BITCOIN_WALLET: BTC_WALLET }, true)!;
+  const config = resolveBitcoinConfigFromEnv({ ERENPAY_BITCOIN_ENABLED: "true", ERENPAY_BITCOIN_WALLET: BTC_WALLET }, true)!;
 
   it("BIP21 con monto exacto en BTC (8 decimales)", () => {
     const adapter = new BitcoinAdapter(config);
@@ -198,7 +198,7 @@ describe("Bitcoin on-chain (#58)", () => {
 });
 
 describe("Lightning (#58)", () => {
-  const config = resolveLightningConfigFromEnv({ ZENIPAY_LIGHTNING_ENABLED: "true" })!;
+  const config = resolveLightningConfigFromEnv({ ERENPAY_LIGHTNING_ENABLED: "true" })!;
   const executor = {
     createInvoice: vi.fn(async (i: { amountSats: bigint }) => ({ invoice: "lnbc10u1...", paymentHash: "hash123", amountSats: i.amountSats })),
     lookupInvoice: vi.fn(async () => ({ settled: true, amountMsat: 100_000_000n })),

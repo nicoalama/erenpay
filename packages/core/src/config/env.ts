@@ -1,9 +1,9 @@
 import type {
-  ZeniChainConfig,
-  ZeniChainKey,
-  ZeniConfig,
-  ZeniEnvironment,
-  ZeniWarning,
+  ErenChainConfig,
+  ErenChainKey,
+  ErenConfig,
+  ErenEnvironment,
+  ErenWarning,
 } from "../types";
 import { CHAIN_DEFINITIONS, CHAIN_KEYS, isChainKey } from "./chains";
 import { ConfigInvalidError, ConfigNotFoundError } from "./errors";
@@ -11,14 +11,14 @@ import {
   zEnvironmentSchema,
   zRpcUrlSchema,
   zWalletSchema,
-  zZeniConfigSchema,
+  zErenConfigSchema,
 } from "./schema";
 
 export type EnvSource = Readonly<Record<string, string | undefined>>;
 
 export interface ResolvedConfig {
-  readonly config: ZeniConfig;
-  readonly warnings: readonly ZeniWarning[];
+  readonly config: ErenConfig;
+  readonly warnings: readonly ErenWarning[];
 }
 
 export interface GetConfigOptions {
@@ -28,7 +28,7 @@ export interface GetConfigOptions {
   readonly force?: boolean;
 }
 
-const CACHE: { config?: ZeniConfig; warnings: readonly ZeniWarning[] } = { warnings: [] };
+const CACHE: { config?: ErenConfig; warnings: readonly ErenWarning[] } = { warnings: [] };
 
 function readRaw(env: EnvSource, name: string): string | undefined {
   const raw = env[name];
@@ -98,23 +98,23 @@ function parseRpcUrl(name: string, value: string): string {
   return result.data;
 }
 
-function parseEnvironment(env: EnvSource): ZeniEnvironment {
+function parseEnvironment(env: EnvSource): ErenEnvironment {
   const raw = requireVar(
     env,
-    "ZENIPAY_ENV",
+    "ERENPAY_ENV",
     'Valores válidos: "testnet" o "prod".',
   );
   const result = zEnvironmentSchema.safeParse(raw.toLowerCase());
   if (!result.success) {
     throw new ConfigInvalidError(
-      `Valor inválido para ZENIPAY_ENV: "${raw}". Usá "testnet" o "prod".`,
-      { variable: "ZENIPAY_ENV" },
+      `Valor inválido para ERENPAY_ENV: "${raw}". Usá "testnet" o "prod".`,
+      { variable: "ERENPAY_ENV" },
     );
   }
   return result.data;
 }
 
-function freezeConfig(config: ZeniConfig): ZeniConfig {
+function freezeConfig(config: ErenConfig): ErenConfig {
   for (const chain of Object.values(config.chains)) {
     if (chain === undefined) {
       continue;
@@ -128,7 +128,7 @@ function freezeConfig(config: ZeniConfig): ZeniConfig {
 }
 
 /**
- * Mapea y valida un conjunto de variables de entorno a `ZeniConfig`.
+ * Mapea y valida un conjunto de variables de entorno a `ErenConfig`.
  * No lee `process.env` ni usa caché: es la función pura que usan `getConfig()`,
  * los tests y la validación en tiempo de build.
  */
@@ -136,9 +136,9 @@ export function resolveConfigFromEnv(env: EnvSource): ResolvedConfig {
   const environment = parseEnvironment(env);
   const isTestnet = environment === "testnet";
 
-  const chains: Partial<Record<ZeniChainKey, ZeniChainConfig>> = {};
-  const warnings: ZeniWarning[] = [];
-  const enabledChains: ZeniChainKey[] = [];
+  const chains: Partial<Record<ErenChainKey, ErenChainConfig>> = {};
+  const warnings: ErenWarning[] = [];
+  const enabledChains: ErenChainKey[] = [];
 
   for (const key of CHAIN_KEYS) {
     const definition = CHAIN_DEFINITIONS[key];
@@ -209,25 +209,25 @@ export function resolveConfigFromEnv(env: EnvSource): ResolvedConfig {
     );
   }
 
-  const defaultChainRaw = readRaw(env, "ZENIPAY_DEFAULT_CHAIN")?.toLowerCase();
-  let defaultChain: ZeniChainKey;
+  const defaultChainRaw = readRaw(env, "ERENPAY_DEFAULT_CHAIN")?.toLowerCase();
+  let defaultChain: ErenChainKey;
   if (defaultChainRaw === undefined) {
-    defaultChain = enabledChains[0] as ZeniChainKey;
+    defaultChain = enabledChains[0] as ErenChainKey;
   } else if (!isChainKey(defaultChainRaw)) {
     throw new ConfigInvalidError(
-      `Valor inválido para ZENIPAY_DEFAULT_CHAIN: "${defaultChainRaw}". Valores válidos: ${CHAIN_KEYS.join(", ")}.`,
-      { variable: "ZENIPAY_DEFAULT_CHAIN" },
+      `Valor inválido para ERENPAY_DEFAULT_CHAIN: "${defaultChainRaw}". Valores válidos: ${CHAIN_KEYS.join(", ")}.`,
+      { variable: "ERENPAY_DEFAULT_CHAIN" },
     );
   } else if (!enabledChains.includes(defaultChainRaw)) {
     throw new ConfigInvalidError(
-      `ZENIPAY_DEFAULT_CHAIN apunta a "${defaultChainRaw}", pero esa red no está habilitada (${CHAIN_DEFINITIONS[defaultChainRaw].envPrefix}_ENABLED).`,
-      { variable: "ZENIPAY_DEFAULT_CHAIN" },
+      `ERENPAY_DEFAULT_CHAIN apunta a "${defaultChainRaw}", pero esa red no está habilitada (${CHAIN_DEFINITIONS[defaultChainRaw].envPrefix}_ENABLED).`,
+      { variable: "ERENPAY_DEFAULT_CHAIN" },
     );
   } else {
     defaultChain = defaultChainRaw;
   }
 
-  const config: ZeniConfig = {
+  const config: ErenConfig = {
     environment,
     isTestnet,
     chains,
@@ -235,10 +235,10 @@ export function resolveConfigFromEnv(env: EnvSource): ResolvedConfig {
     defaultChain,
   };
 
-  const validation = zZeniConfigSchema.safeParse(config);
+  const validation = zErenConfigSchema.safeParse(config);
   if (!validation.success) {
     throw new ConfigInvalidError(
-      "La configuración resultante no pasó la validación del esquema ZeniConfig.",
+      "La configuración resultante no pasó la validación del esquema ErenConfig.",
       { issues: validation.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`) },
     );
   }
@@ -259,7 +259,7 @@ function getProcessEnv(): EnvSource {
  * Única fuente de verdad de la configuración. Lee las Env Vars, las valida y
  * cachea el resultado: la configuración es inmutable durante la vida del proceso.
  */
-export function getConfig(options: GetConfigOptions = {}): ZeniConfig {
+export function getConfig(options: GetConfigOptions = {}): ErenConfig {
   if (!options.force && CACHE.config !== undefined) {
     return CACHE.config;
   }
@@ -272,7 +272,7 @@ export function getConfig(options: GetConfigOptions = {}): ZeniConfig {
 }
 
 /** Advertencias de la última resolución (por ejemplo, RPC público por defecto). */
-export function getConfigWarnings(): readonly ZeniWarning[] {
+export function getConfigWarnings(): readonly ErenWarning[] {
   return CACHE.warnings;
 }
 

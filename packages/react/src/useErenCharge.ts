@@ -1,60 +1,60 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ConfigError,
-  ZeniError,
+  ErenError,
   mapWalletError,
-} from "@zenipay/core";
+} from "@erenpay/core";
 import type {
   ChargeOptions,
   ChargeParams,
   ChargeResult,
   ReferenceStore,
-  ZeniChargeStatus,
-  ZeniEnvironment,
-  ZeniPay,
-  ZeniRetryOptions,
-  ZeniWallet,
-} from "@zenipay/core";
+  ErenChargeStatus,
+  ErenEnvironment,
+  ErenPay,
+  ErenRetryOptions,
+  ErenWallet,
+} from "@erenpay/core";
 
-export interface UseZeniChargeOptions {
-  readonly wallet?: ZeniWallet;
+export interface UseErenChargeOptions {
+  readonly wallet?: ErenWallet;
   readonly store?: ReferenceStore;
-  readonly retry?: ZeniRetryOptions;
+  readonly retry?: ErenRetryOptions;
 }
 
-export type ZeniChargeInput = Omit<ChargeParams, "referenceId">;
+export type ErenChargeInput = Omit<ChargeParams, "referenceId">;
 
-export interface ZeniChargeState {
-  readonly status: ZeniChargeStatus;
+export interface ErenChargeState {
+  readonly status: ErenChargeStatus;
   readonly result?: ChargeResult;
-  readonly error?: ZeniError;
+  readonly error?: ErenError;
 }
 
-export interface UseZeniChargeResult extends ZeniChargeState {
+export interface UseErenChargeResult extends ErenChargeState {
   /** false si el SDK no está inicializado; el hook se puede montar igual. */
   readonly configured: boolean;
   /** Entorno validado por el SDK; `null` si todavía no está inicializado. */
-  readonly environment: ZeniEnvironment | null;
+  readonly environment: ErenEnvironment | null;
   /** true en dev/testnet. El badge de ambiente lo usa antes de firmar. */
   readonly isTestnet: boolean;
   /** Ejecuta el cobro con el `referenceId` del hook. */
-  charge: (input: ZeniChargeInput, overrides?: Partial<ChargeOptions>) => Promise<ChargeResult>;
+  charge: (input: ErenChargeInput, overrides?: Partial<ChargeOptions>) => Promise<ChargeResult>;
   /** Vuelve a IDLE y limpia resultado y error. */
   reset: () => void;
 }
 
-const IDLE_STATE: ZeniChargeState = { status: "IDLE" };
+const IDLE_STATE: ErenChargeState = { status: "IDLE" };
 
 /**
- * Estado reactivo de un cobro. `zeni` puede ser `null` sin romper el render:
+ * Estado reactivo de un cobro. `eren` puede ser `null` sin romper el render:
  * el hook monta en `IDLE` y `charge()` devuelve un `ConfigError` tipado.
  */
-export function useZeniCharge(
-  zeni: ZeniPay | null,
+export function useErenCharge(
+  eren: ErenPay | null,
   referenceId: string,
-  options: UseZeniChargeOptions = {},
-): UseZeniChargeResult {
-  const [state, setState] = useState<ZeniChargeState>(IDLE_STATE);
+  options: UseErenChargeOptions = {},
+): UseErenChargeResult {
+  const [state, setState] = useState<ErenChargeState>(IDLE_STATE);
   const mounted = useRef(true);
   const latest = useRef(options);
   latest.current = options;
@@ -71,10 +71,10 @@ export function useZeniCharge(
   }, []);
 
   const charge = useCallback(
-    async (input: ZeniChargeInput, overrides: Partial<ChargeOptions> = {}): Promise<ChargeResult> => {
-      if (zeni === null) {
+    async (input: ErenChargeInput, overrides: Partial<ChargeOptions> = {}): Promise<ChargeResult> => {
+      if (eren === null) {
         const error = new ConfigError(
-          "ZeniPay no está inicializado. Llamá a createZeniPay() con las Env Vars configuradas.",
+          "ErenPay no está inicializado. Llamá a createErenPay() con las Env Vars configuradas.",
         );
         setState({ status: "FAILED", error });
         throw error;
@@ -84,7 +84,7 @@ export function useZeniCharge(
       const wallet = overrides.wallet ?? current.wallet;
       if (wallet === undefined) {
         const error = new ConfigError(
-          "Falta la wallet. Pasala en useZeniCharge({ wallet }) o en charge(input, { wallet }).",
+          "Falta la wallet. Pasala en useErenCharge({ wallet }) o en charge(input, { wallet }).",
         );
         setState({ status: "FAILED", error });
         throw error;
@@ -106,27 +106,27 @@ export function useZeniCharge(
 
       setState({ status: "LOADING" });
       try {
-        const result = await zeni.charge({ ...input, referenceId }, chargeOptions);
+        const result = await eren.charge({ ...input, referenceId }, chargeOptions);
         if (mounted.current) {
           setState({ status: "SUCCESS", result });
         }
         return result;
       } catch (caught) {
-        const error = caught instanceof ZeniError ? caught : mapWalletError(caught);
+        const error = caught instanceof ErenError ? caught : mapWalletError(caught);
         if (mounted.current) {
           setState({ status: "FAILED", error });
         }
         throw error;
       }
     },
-    [zeni, referenceId],
+    [eren, referenceId],
   );
 
   return {
     ...state,
-    configured: zeni !== null,
-    environment: zeni?.environment ?? null,
-    isTestnet: zeni?.isTestnet ?? false,
+    configured: eren !== null,
+    environment: eren?.environment ?? null,
+    isTestnet: eren?.isTestnet ?? false,
     charge,
     reset,
   };

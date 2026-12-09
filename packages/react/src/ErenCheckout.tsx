@@ -3,17 +3,17 @@ import type { CSSProperties } from "react";
 import type {
   ChargeResult,
   ReferenceStore,
-  ZeniChainKey,
-  ZeniError,
-  ZeniPay,
-  ZeniRetryOptions,
-  ZeniTokenInfo,
-  ZeniWallet,
-} from "@zenipay/core";
-import { useZeniCharge } from "./useZeniCharge";
-import { ZeniEnvironmentBadge } from "./ZeniEnvironmentBadge";
+  ErenChainKey,
+  ErenError,
+  ErenPay,
+  ErenRetryOptions,
+  ErenTokenInfo,
+  ErenWallet,
+} from "@erenpay/core";
+import { useErenCharge } from "./useErenCharge";
+import { ErenEnvironmentBadge } from "./ErenEnvironmentBadge";
 
-export type ZeniCheckoutState =
+export type ErenCheckoutState =
   | "INITIALIZING"
   | "CONNECT_WALLET"
   | "READY"
@@ -21,7 +21,7 @@ export type ZeniCheckoutState =
   | "SUCCESS"
   | "ERROR";
 
-export interface ZeniCheckoutLabels {
+export interface ErenCheckoutLabels {
   readonly title: string;
   readonly initializing: string;
   readonly connectWallet: string;
@@ -33,29 +33,29 @@ export interface ZeniCheckoutLabels {
   readonly retry: string;
 }
 
-export interface ZeniCheckoutProps {
-  /** Instancia devuelta por `createZeniPay()`. Puede ser `null` mientras carga. */
-  readonly zeni: ZeniPay | null;
+export interface ErenCheckoutProps {
+  /** Instancia devuelta por `createErenPay()`. Puede ser `null` mientras carga. */
+  readonly eren: ErenPay | null;
   readonly referenceId: string;
   /** Monto en unidades humanas, como string. */
   readonly amount: string;
   readonly currency: string;
-  readonly network: ZeniChainKey;
+  readonly network: ErenChainKey;
   /** Requerido para ERC-20; omitido para la moneda nativa. */
-  readonly token?: ZeniTokenInfo;
-  readonly wallet?: ZeniWallet;
+  readonly token?: ErenTokenInfo;
+  readonly wallet?: ErenWallet;
   readonly store?: ReferenceStore;
-  readonly retry?: ZeniRetryOptions;
+  readonly retry?: ErenRetryOptions;
   readonly onSuccess?: (result: ChargeResult) => void;
-  readonly onError?: (error: ZeniError) => void;
-  readonly labels?: Partial<ZeniCheckoutLabels>;
+  readonly onError?: (error: ErenError) => void;
+  readonly labels?: Partial<ErenCheckoutLabels>;
   readonly className?: string;
   readonly style?: CSSProperties;
 }
 
-const DEFAULT_LABELS: ZeniCheckoutLabels = {
+const DEFAULT_LABELS: ErenCheckoutLabels = {
   title: "Pago con cripto",
-  initializing: "Inicializando ZeniPay…",
+  initializing: "Inicializando ErenPay…",
   connectWallet: "Conectá tu wallet para pagar.",
   pay: "Pagar",
   checking: "Verificando red y saldo…",
@@ -66,15 +66,15 @@ const DEFAULT_LABELS: ZeniCheckoutLabels = {
 };
 
 /**
- * Checkout mínimo y sin estilos obligatorios. Consume `useZeniCharge`, bloquea
+ * Checkout mínimo y sin estilos obligatorios. Consume `useErenCharge`, bloquea
  * el cobro sin wallet y refleja red, estados y errores tipados. El host puede
  * pasar `wallet`, `store` y `retry`, o inyectarlos por props.
  */
-export function ZeniCheckout(props: ZeniCheckoutProps) {
+export function ErenCheckout(props: ErenCheckoutProps) {
   const labels = { ...DEFAULT_LABELS, ...props.labels };
   const [attempted, setAttempted] = useState(false);
-  const { status, result, error, environment, isTestnet, charge } = useZeniCharge(
-    props.zeni,
+  const { status, result, error, environment, isTestnet, charge } = useErenCharge(
+    props.eren,
     props.referenceId,
     {
       ...(props.wallet !== undefined ? { wallet: props.wallet } : {}),
@@ -83,8 +83,8 @@ export function ZeniCheckout(props: ZeniCheckoutProps) {
     },
   );
 
-  const uiState: ZeniCheckoutState =
-    props.zeni === null
+  const uiState: ErenCheckoutState =
+    props.eren === null
       ? "INITIALIZING"
       : props.wallet === undefined
         ? "CONNECT_WALLET"
@@ -108,7 +108,7 @@ export function ZeniCheckout(props: ZeniCheckoutProps) {
       props.onSuccess?.(payment);
     } catch (caught) {
       if (caught instanceof Error) {
-        props.onError?.(caught as ZeniError);
+        props.onError?.(caught as ErenError);
       }
     }
   }
@@ -117,11 +117,11 @@ export function ZeniCheckout(props: ZeniCheckoutProps) {
     <section
       className={props.className}
       style={props.style}
-      data-zeni-state={uiState}
+      data-eren-state={uiState}
       aria-live="polite"
     >
       {environment !== null && (
-        <ZeniEnvironmentBadge environment={environment} isTestnet={isTestnet} />
+        <ErenEnvironmentBadge environment={environment} isTestnet={isTestnet} />
       )}
       <h2>{labels.title}</h2>
       <p>

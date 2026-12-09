@@ -3,10 +3,10 @@ import { resolveConfigFromEnv } from "../config/env";
 import type {
   VerificationStore,
   VerifyPaymentParams,
-  ZeniConfig,
-  ZeniRpcClient,
-  ZeniTokenInfo,
-  ZeniVerificationAuditEvent,
+  ErenConfig,
+  ErenRpcClient,
+  ErenTokenInfo,
+  ErenVerificationAuditEvent,
 } from "../types";
 import {
   InvalidReferenceError,
@@ -31,15 +31,15 @@ const HASH_2 = `0x${"b".repeat(64)}` as const;
 const CHAIN_ID = 84532;
 const BLOCK = 100;
 const AMOUNT_BASE = 49_000_000_000_000_000_000n;
-const USDC: ZeniTokenInfo = { address: TOKEN, decimals: 6 };
+const USDC: ErenTokenInfo = { address: TOKEN, decimals: 6 };
 
-function makeConfig(): ZeniConfig {
+function makeConfig(): ErenConfig {
   return resolveConfigFromEnv({
-    ZENIPAY_ENV: "testnet",
-    ZENIPAY_BASE_ENABLED: "true",
-    ZENIPAY_BASE_WALLET: WALLET,
-    ZENIPAY_BASE_RPC_URL: "https://rpc.example.com",
-    ZENIPAY_BASE_CURRENCIES: "USDC,ETH",
+    ERENPAY_ENV: "testnet",
+    ERENPAY_BASE_ENABLED: "true",
+    ERENPAY_BASE_WALLET: WALLET,
+    ERENPAY_BASE_RPC_URL: "https://rpc.example.com",
+    ERENPAY_BASE_CURRENCIES: "USDC,ETH",
   }).config;
 }
 
@@ -61,7 +61,7 @@ interface RpcOverrides {
   readonly block?: unknown;
 }
 
-function makeRpc(overrides: RpcOverrides = {}): ZeniRpcClient {
+function makeRpc(overrides: RpcOverrides = {}): ErenRpcClient {
   const responses: Record<string, unknown> = {
     eth_chainId: overrides.chainId ?? hex(CHAIN_ID),
     eth_blockNumber: overrides.blockNumber ?? hex(BLOCK),
@@ -91,11 +91,11 @@ function baseParams(overrides: Partial<VerifyPaymentParams> = {}): VerifyPayment
 }
 
 function verify(
-  rpc: ZeniRpcClient,
+  rpc: ErenRpcClient,
   params: VerifyPaymentParams = baseParams(),
   options: {
     store?: VerificationStore;
-    onAudit?: (event: ZeniVerificationAuditEvent) => void;
+    onAudit?: (event: ErenVerificationAuditEvent) => void;
     now?: () => number;
   } = {},
 ) {
@@ -134,7 +134,7 @@ describe("verifyPayment", () => {
     });
     expect(onAudit).toHaveBeenCalledWith(
       expect.objectContaining({
-        type: "ZENI_PAYMENT_VERIFICATION",
+        type: "EREN_PAYMENT_VERIFICATION",
         status: "VALID",
         reason: "CONFIRMED",
         confirmations: 2,
@@ -376,11 +376,11 @@ describe("verifyPayment", () => {
     // En Polygon Amoy no hay USDC verificado: el token sigue siendo obligatorio
     // y la validación ocurre antes de tocar el RPC.
     const polygonConfig = resolveConfigFromEnv({
-      ZENIPAY_ENV: "testnet",
-      ZENIPAY_POLYGON_ENABLED: "true",
-      ZENIPAY_POLYGON_WALLET: WALLET,
-      ZENIPAY_POLYGON_RPC_URL: "https://rpc.example.com",
-      ZENIPAY_POLYGON_CURRENCIES: "USDC,POL",
+      ERENPAY_ENV: "testnet",
+      ERENPAY_POLYGON_ENABLED: "true",
+      ERENPAY_POLYGON_WALLET: WALLET,
+      ERENPAY_POLYGON_RPC_URL: "https://rpc.example.com",
+      ERENPAY_POLYGON_CURRENCIES: "USDC,POL",
     }).config;
     const polygonRpc = makeRpc();
     await expect(
@@ -396,11 +396,11 @@ describe("verifyPayment", () => {
 
   it("Polygon Amoy: valida con el token explícito del host", async () => {
     const config = resolveConfigFromEnv({
-      ZENIPAY_ENV: "testnet",
-      ZENIPAY_POLYGON_ENABLED: "true",
-      ZENIPAY_POLYGON_WALLET: WALLET,
-      ZENIPAY_POLYGON_RPC_URL: "https://rpc.example.com",
-      ZENIPAY_POLYGON_CURRENCIES: "USDC,POL",
+      ERENPAY_ENV: "testnet",
+      ERENPAY_POLYGON_ENABLED: "true",
+      ERENPAY_POLYGON_WALLET: WALLET,
+      ERENPAY_POLYGON_RPC_URL: "https://rpc.example.com",
+      ERENPAY_POLYGON_CURRENCIES: "USDC,POL",
     }).config;
     const result = await verifyPayment(
       config,
@@ -429,7 +429,7 @@ describe("verifyPayment", () => {
   });
 
   it("propaga los errores de RPC como NetworkError", async () => {
-    const rpc: ZeniRpcClient = {
+    const rpc: ErenRpcClient = {
       request: vi.fn(async () => {
         throw new Error("boom");
       }),

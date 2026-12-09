@@ -1,4 +1,4 @@
-import type { ChainFamily, ZeniChainKey, ZeniTokenInfo } from "../types";
+import type { ChainFamily, ErenChainKey, ErenTokenInfo } from "../types";
 
 export interface ChainVariant {
   /** Nombre de la red concreta (ej. "Base Sepolia"). */
@@ -22,28 +22,28 @@ export interface ChainVariant {
 }
 
 export interface ChainDefinition {
-  readonly key: ZeniChainKey;
+  readonly key: ErenChainKey;
   readonly label: string;
   /** Familia del adaptador que implementa esta red (contrato #54). */
   readonly family: ChainFamily;
-  /** Prefijo de las variables de entorno (ej. ZENIPAY_BASE). */
+  /** Prefijo de las variables de entorno (ej. ERENPAY_BASE). */
   readonly envPrefix: string;
   readonly mainnet: ChainVariant;
   readonly testnet: ChainVariant;
 }
 
-export const CHAIN_KEYS = ["ethereum", "base", "polygon", "bsc"] as const satisfies readonly ZeniChainKey[];
+export const CHAIN_KEYS = ["ethereum", "base", "polygon", "bsc"] as const satisfies readonly ErenChainKey[];
 
 // Fase actual: solo testnet (decisión del dueño). Las variantes prod quedan
 // en el registro sin defaults de token hasta la fase de lanzamiento; en
 // testnet, Ethereum y Base tienen USDC verificado y Polygon requiere token
 // explícito del host.
-export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> = {
+export const CHAIN_DEFINITIONS: Readonly<Record<ErenChainKey, ChainDefinition>> = {
   ethereum: {
     key: "ethereum",
     label: "Ethereum",
     family: "evm",
-    envPrefix: "ZENIPAY_ETHEREUM",
+    envPrefix: "ERENPAY_ETHEREUM",
     mainnet: {
       name: "Ethereum",
       chainId: 1,
@@ -68,7 +68,7 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
     key: "base",
     label: "Base",
     family: "evm",
-    envPrefix: "ZENIPAY_BASE",
+    envPrefix: "ERENPAY_BASE",
     mainnet: {
       name: "Base",
       chainId: 8453,
@@ -93,7 +93,7 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
     key: "polygon",
     label: "Polygon",
     family: "evm",
-    envPrefix: "ZENIPAY_POLYGON",
+    envPrefix: "ERENPAY_POLYGON",
     mainnet: {
       name: "Polygon",
       chainId: 137,
@@ -117,7 +117,7 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
     key: "bsc",
     label: "BNB Smart Chain",
     family: "evm",
-    envPrefix: "ZENIPAY_BSC",
+    envPrefix: "ERENPAY_BSC",
     mainnet: {
       name: "BNB Smart Chain",
       chainId: 56,
@@ -139,23 +139,23 @@ export const CHAIN_DEFINITIONS: Readonly<Record<ZeniChainKey, ChainDefinition>> 
   },
 };
 
-export function isChainKey(value: string): value is ZeniChainKey {
+export function isChainKey(value: string): value is ErenChainKey {
   return (CHAIN_KEYS as readonly string[]).includes(value);
 }
 
 /** Variante (mainnet/testnet) de una red según el entorno activo. */
-export function getChainVariant(key: ZeniChainKey, isTestnet: boolean): ChainVariant {
+export function getChainVariant(key: ErenChainKey, isTestnet: boolean): ChainVariant {
   const definition = CHAIN_DEFINITIONS[key];
   return isTestnet ? definition.testnet : definition.mainnet;
 }
 
 /** URL de una transacción en el explorador de la red/entorno indicado. */
-export function explorerTxUrl(key: ZeniChainKey, isTestnet: boolean, txHash: string): string {
+export function explorerTxUrl(key: ErenChainKey, isTestnet: boolean, txHash: string): string {
   return `${getChainVariant(key, isTestnet).explorerUrl}/tx/${txHash}`;
 }
 
 /** URL de una dirección en el explorador de la red/entorno indicado. */
-export function explorerAddressUrl(key: ZeniChainKey, isTestnet: boolean, address: string): string {
+export function explorerAddressUrl(key: ErenChainKey, isTestnet: boolean, address: string): string {
   return `${getChainVariant(key, isTestnet).explorerUrl}/address/${address}`;
 }
 
@@ -164,7 +164,7 @@ export function explorerAddressUrl(key: ZeniChainKey, isTestnet: boolean, addres
  * on-chain. `undefined` si la red aún no tiene uno verificado: en ese caso el
  * host debe pasar `token` explícitamente al cobrar/verificar.
  */
-export function getKnownUsdc(key: ZeniChainKey, isTestnet: boolean): ZeniTokenInfo | undefined {
+export function getKnownUsdc(key: ErenChainKey, isTestnet: boolean): ErenTokenInfo | undefined {
   const address = getChainVariant(key, isTestnet).knownUsdc;
   return address === undefined ? undefined : { address, decimals: 6 };
 }

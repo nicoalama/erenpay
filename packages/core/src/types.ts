@@ -1,12 +1,12 @@
-export type ZeniEnvironment = "testnet" | "prod";
+export type ErenEnvironment = "testnet" | "prod";
 
-export type ZeniChainKey = "ethereum" | "base" | "polygon" | "bsc";
+export type ErenChainKey = "ethereum" | "base" | "polygon" | "bsc";
 
 /** Símbolo de la moneda (ej. "USDC", "ETH"). */
-export type ZeniCurrency = string;
+export type ErenCurrency = string;
 
-export interface ZeniChainConfig {
-  readonly key: ZeniChainKey;
+export interface ErenChainConfig {
+  readonly key: ErenChainKey;
   /** Nombre de la red concreta que se usará según el entorno (ej. "Base Sepolia" o "Base"). */
   readonly name: string;
   readonly chainId: number;
@@ -14,46 +14,46 @@ export interface ZeniChainConfig {
   /** Wallet receptora. Los fondos van directo acá: no hay custodia. */
   readonly wallet: `0x${string}`;
   /** Moneda nativa de la red (ETH en Ethereum/Base, POL en Polygon). */
-  readonly nativeCurrency: ZeniCurrency;
-  readonly currencies: readonly ZeniCurrency[];
+  readonly nativeCurrency: ErenCurrency;
+  readonly currencies: readonly ErenCurrency[];
   readonly enabled: boolean;
 }
 
-export interface ZeniConfig {
-  readonly environment: ZeniEnvironment;
+export interface ErenConfig {
+  readonly environment: ErenEnvironment;
   /** true solo en testnet; false en prod. */
   readonly isTestnet: boolean;
   /** Solo contiene las redes habilitadas; una red deshabilitada no expone wallet. */
-  readonly chains: Readonly<Partial<Record<ZeniChainKey, ZeniChainConfig>>>;
-  readonly enabledChains: readonly ZeniChainKey[];
-  readonly defaultChain: ZeniChainKey;
+  readonly chains: Readonly<Partial<Record<ErenChainKey, ErenChainConfig>>>;
+  readonly enabledChains: readonly ErenChainKey[];
+  readonly defaultChain: ErenChainKey;
 }
 
-export type ZeniWarningCode = "RPC_FALLBACK" | "CURRENCIES_FALLBACK" | "SAFE_MODE";
+export type ErenWarningCode = "RPC_FALLBACK" | "CURRENCIES_FALLBACK" | "SAFE_MODE";
 
-export interface ZeniWarning {
-  readonly code: ZeniWarningCode;
+export interface ErenWarning {
+  readonly code: ErenWarningCode;
   /** Variable de entorno o red involucrada. */
   readonly variable: string;
   readonly message: string;
 }
 
 /** Token ERC-20 que el host pasa al cobrar (dirección y decimales). */
-export interface ZeniTokenInfo {
+export interface ErenTokenInfo {
   readonly address: `0x${string}`;
   readonly decimals: number;
 }
 
-export interface ZeniTransactionRequest {
+export interface ErenTransactionRequest {
   readonly to: `0x${string}`;
   readonly value: bigint;
   readonly data?: `0x${string}`;
 }
 
 /** Adaptador mínimo de wallet. El host lo implementa con wagmi, viem o su propio provider. */
-export interface ZeniWallet {
+export interface ErenWallet {
   getChainId(): Promise<number>;
-  sendTransaction(transaction: ZeniTransactionRequest): Promise<`0x${string}`>;
+  sendTransaction(transaction: ErenTransactionRequest): Promise<`0x${string}`>;
   getBalance?(): Promise<bigint>;
   getTokenBalance?(token: `0x${string}`): Promise<bigint>;
 }
@@ -102,7 +102,7 @@ export interface ChainFamilyAdapter {
   }): Promise<AdapterVerification>;
 }
 
-export type ZeniChargeStatus =
+export type ErenChargeStatus =
   | "IDLE"
   | "LOADING"
   | "READY"
@@ -113,30 +113,30 @@ export type ZeniChargeStatus =
 export interface ChargeParams {
   /** Monto en unidades humanas, como string (ej. "49.00"). */
   readonly amount: string;
-  readonly currency: ZeniCurrency;
-  readonly network: ZeniChainKey;
+  readonly currency: ErenCurrency;
+  readonly network: ErenChainKey;
   readonly referenceId: string;
   /** Requerido para ERC-20; en la moneda nativa se omite. */
-  readonly token?: ZeniTokenInfo;
+  readonly token?: ErenTokenInfo;
 }
 
 /** Datos de un pedido de pago que no requiere wallet conectada. */
 export interface PaymentRequestParams {
   /** Monto en unidades humanas, como string (ej. "49.00"). */
   readonly amount: string;
-  readonly currency: ZeniCurrency;
-  readonly network: ZeniChainKey;
+  readonly currency: ErenCurrency;
+  readonly network: ErenChainKey;
   /** Requerido para ERC-20; en la moneda nativa se omite. */
-  readonly token?: ZeniTokenInfo;
+  readonly token?: ErenTokenInfo;
 }
 
 /** Pedido listo para codificar en un QR o compartir como texto (EIP-681). */
-export interface ZeniPaymentRequest {
+export interface ErenPaymentRequest {
   /** URI EIP-681. */
   readonly uri: string;
-  readonly network: ZeniChainKey;
+  readonly network: ErenChainKey;
   readonly chainId: number;
-  readonly currency: ZeniCurrency;
+  readonly currency: ErenCurrency;
   /** Monto canónico en unidades humanas, sin ceros a la izquierda ni finales. */
   readonly amount: string;
   readonly amountBaseUnits: bigint;
@@ -147,9 +147,9 @@ export interface ZeniPaymentRequest {
 }
 
 /** Estado autoritativo de una verificación on-chain. */
-export type ZeniVerificationStatus = "VALID" | "PENDING" | "FAILED" | "INVALID" | "DUPLICATE_REF";
+export type ErenVerificationStatus = "VALID" | "PENDING" | "FAILED" | "INVALID" | "DUPLICATE_REF";
 
-export type ZeniVerificationReason =
+export type ErenVerificationReason =
   | "CONFIRMED"
   | "PENDING_NOT_FOUND"
   | "PENDING_NOT_MINED"
@@ -170,11 +170,11 @@ export interface VerifyPaymentParams {
   readonly expectedAmount: string;
   /** Identificador único del pago; evita contarlo dos veces. */
   readonly referenceId: string;
-  readonly network: ZeniChainKey;
+  readonly network: ErenChainKey;
   /** Por defecto, la moneda nativa de la red. */
-  readonly currency?: ZeniCurrency;
+  readonly currency?: ErenCurrency;
   /** Requerido para ERC-20; en la moneda nativa se omite. */
-  readonly token?: ZeniTokenInfo;
+  readonly token?: ErenTokenInfo;
   /** Si se provee, la transacción debe venir de esta dirección. */
   readonly expectedFrom?: `0x${string}`;
   /** Confirmaciones mínimas requeridas. Por defecto, las de la red (ver `defaultConfirmations`). */
@@ -183,14 +183,14 @@ export interface VerifyPaymentParams {
   readonly maxAgeSeconds?: number;
 }
 
-export interface ZeniVerificationResult {
-  readonly status: ZeniVerificationStatus;
-  readonly reason: ZeniVerificationReason;
+export interface ErenVerificationResult {
+  readonly status: ErenVerificationStatus;
+  readonly reason: ErenVerificationReason;
   readonly referenceId: string;
   readonly transactionHash: `0x${string}`;
-  readonly network: ZeniChainKey;
+  readonly network: ErenChainKey;
   readonly chainId: number;
-  readonly currency: ZeniCurrency;
+  readonly currency: ErenCurrency;
   /** Monto esperado canónico, en unidades humanas. */
   readonly amount: string;
   readonly amountBaseUnits: bigint;
@@ -203,14 +203,14 @@ export interface ZeniVerificationResult {
   readonly token?: `0x${string}`;
 }
 
-export interface ZeniVerificationAuditEvent {
-  readonly type: "ZENI_PAYMENT_VERIFICATION";
+export interface ErenVerificationAuditEvent {
+  readonly type: "EREN_PAYMENT_VERIFICATION";
   readonly referenceId: string;
   readonly transactionHash: `0x${string}`;
-  readonly network: ZeniChainKey;
+  readonly network: ErenChainKey;
   readonly chainId: number;
-  readonly status: ZeniVerificationStatus;
-  readonly reason: ZeniVerificationReason;
+  readonly status: ErenVerificationStatus;
+  readonly reason: ErenVerificationReason;
   readonly confirmations: number;
   readonly at: number;
 }
@@ -219,7 +219,7 @@ export interface ZeniVerificationAuditEvent {
 export interface VerificationMeta {
   readonly transactionHash: `0x${string}`;
   readonly chainId: number;
-  readonly network: ZeniChainKey;
+  readonly network: ErenChainKey;
   readonly currency: string;
   readonly amount: string;
   readonly token?: `0x${string}`;
@@ -232,14 +232,14 @@ export interface VerificationRecord extends VerificationMeta {
   readonly expiresAt: number;
 }
 
-export type ZeniVerificationClaimStatus =
+export type ErenVerificationClaimStatus =
   | "CLAIMED"
   | "ALREADY_CLAIMED"
   | "REFERENCE_USED"
   | "TRANSACTION_USED";
 
 export interface VerificationClaim {
-  readonly status: ZeniVerificationClaimStatus;
+  readonly status: ErenVerificationClaimStatus;
   readonly record?: VerificationRecord;
 }
 
@@ -250,15 +250,15 @@ export interface VerificationStore {
 }
 
 /** Cliente JSON-RPC mínimo para leer la cadena. Inyectable en tests o hosts. */
-export interface ZeniRpcClient {
+export interface ErenRpcClient {
   request(method: string, params: readonly unknown[]): Promise<unknown>;
 }
 
 export interface VerifyPaymentOptions {
   readonly store?: VerificationStore;
-  readonly rpc?: ZeniRpcClient;
-  readonly retry?: ZeniRetryOptions;
-  readonly onAudit?: (event: ZeniVerificationAuditEvent) => void;
+  readonly rpc?: ErenRpcClient;
+  readonly retry?: ErenRetryOptions;
+  readonly onAudit?: (event: ErenVerificationAuditEvent) => void;
   /** Reloj inyectable para tests y para `maxAgeSeconds`. */
   readonly now?: () => number;
 }
@@ -268,11 +268,11 @@ export interface ChargeResult {
   readonly referenceId: string;
   readonly hash: `0x${string}`;
   readonly chainId: number;
-  readonly currency: ZeniCurrency;
+  readonly currency: ErenCurrency;
   readonly amount: string;
 }
 
-export interface ZeniRetryOptions {
+export interface ErenRetryOptions {
   readonly retries?: number;
   readonly baseDelayMs?: number;
   readonly maxDelayMs?: number;
@@ -281,12 +281,12 @@ export interface ZeniRetryOptions {
 }
 
 export interface ChargeOptions {
-  readonly wallet: ZeniWallet;
+  readonly wallet: ErenWallet;
   /** Almacén de idempotencia. Por defecto se usa uno en memoria. */
   readonly store?: ReferenceStore;
-  readonly retry?: ZeniRetryOptions;
+  readonly retry?: ErenRetryOptions;
   /** Notifica los estados del cobro para que la UI los refleje. */
-  readonly onStatus?: (status: ZeniChargeStatus) => void;
+  readonly onStatus?: (status: ErenChargeStatus) => void;
 }
 
 export type ReferenceStatus = "NEW" | "PROCESSING" | "COMPLETED" | "FAILED";
@@ -296,7 +296,7 @@ export interface ReferenceMeta {
   readonly amount: string;
   readonly currency: string;
   readonly chainId: number;
-  readonly network: ZeniChainKey;
+  readonly network: ErenChainKey;
   /** Dirección del token ERC-20; ausente en pagos nativos. */
   readonly token?: `0x${string}`;
 }
@@ -326,14 +326,14 @@ export interface ReferenceStore {
 }
 
 /** Estado pre-cobro: wallet en la red correcta y con saldo suficiente. */
-export type ZeniReadinessStatus = "READY" | "CHAIN_MISMATCH" | "INSUFFICIENT_FUNDS";
+export type ErenReadinessStatus = "READY" | "CHAIN_MISMATCH" | "INSUFFICIENT_FUNDS";
 
-export interface ZeniPaymentReadiness {
-  readonly status: ZeniReadinessStatus;
-  readonly network: ZeniChainKey;
+export interface ErenPaymentReadiness {
+  readonly status: ErenReadinessStatus;
+  readonly network: ErenChainKey;
   readonly chainId: number;
   readonly expectedChainId: number;
-  readonly currency: ZeniCurrency;
+  readonly currency: ErenCurrency;
   /** Monto requerido en unidades base (wei o unidades del token). */
   readonly required: bigint;
   /** Saldo detectado; ausente si la wallet no expone lectura de saldo. */
@@ -341,33 +341,33 @@ export interface ZeniPaymentReadiness {
 }
 
 /** Instrucciones para que el host pida el cambio de red en la wallet. */
-export interface ZeniChainSwitchSuggestion {
-  readonly network: ZeniChainKey;
+export interface ErenChainSwitchSuggestion {
+  readonly network: ErenChainKey;
   readonly chainId: number;
   readonly name: string;
   readonly rpcUrl: string;
   readonly message: string;
 }
 
-export interface ZeniPay {
-  readonly environment: ZeniEnvironment;
+export interface ErenPay {
+  readonly environment: ErenEnvironment;
   readonly isTestnet: boolean;
   /** Configuración ya validada e inmutable durante la vida del proceso. */
-  readonly config: ZeniConfig;
+  readonly config: ErenConfig;
   readonly safeMode: boolean;
-  getConfig(): ZeniConfig;
-  getChain(key: ZeniChainKey): ZeniChainConfig;
+  getConfig(): ErenConfig;
+  getChain(key: ErenChainKey): ErenChainConfig;
   /** Detecta red incorrecta o saldo insuficiente antes de firmar. */
-  checkPaymentReadiness(params: ChargeParams, options: ChargeOptions): Promise<ZeniPaymentReadiness>;
+  checkPaymentReadiness(params: ChargeParams, options: ChargeOptions): Promise<ErenPaymentReadiness>;
   /** Datos para que el host solicite el cambio de red en la wallet. */
-  suggestChainSwitch(network: ZeniChainKey): ZeniChainSwitchSuggestion;
+  suggestChainSwitch(network: ErenChainKey): ErenChainSwitchSuggestion;
   /** Genera una URI EIP-681 para un QR o copia manual. No requiere wallet conectada. */
-  generatePaymentRequest(params: PaymentRequestParams): ZeniPaymentRequest;
+  generatePaymentRequest(params: PaymentRequestParams): ErenPaymentRequest;
   /** Verifica una transacción contra la cadena. No confía en datos del cliente. */
   verifyPayment(
     params: VerifyPaymentParams,
     options?: VerifyPaymentOptions,
-  ): Promise<ZeniVerificationResult>;
+  ): Promise<ErenVerificationResult>;
   /** Ejecuta un cobro. Requiere una wallet que firme y envíe la transacción. */
   charge(params: ChargeParams, options: ChargeOptions): Promise<ChargeResult>;
 }

@@ -1,8 +1,8 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ConfigError, UserRejectionError } from "@zenipay/core";
-import type { ChargeOptions, ChargeParams, ChargeResult, ZeniPay, ZeniWallet } from "@zenipay/core";
-import { useZeniCharge } from "../useZeniCharge";
+import { ConfigError, UserRejectionError } from "@erenpay/core";
+import type { ChargeOptions, ChargeParams, ChargeResult, ErenPay, ErenWallet } from "@erenpay/core";
+import { useErenCharge } from "../useErenCharge";
 
 const HASH = `0x${"c".repeat(64)}` as const;
 const RESULT: ChargeResult = {
@@ -14,14 +14,14 @@ const RESULT: ChargeResult = {
   amount: "49",
 };
 
-function makeWallet(): ZeniWallet {
+function makeWallet(): ErenWallet {
   return {
     getChainId: vi.fn(async () => 84532),
     sendTransaction: vi.fn(async () => HASH),
   };
 }
 
-function makeZeni(charge = vi.fn(async () => RESULT)): ZeniPay {
+function makeEren(charge = vi.fn(async () => RESULT)): ErenPay {
   return {
     environment: "dev",
     isTestnet: true,
@@ -32,17 +32,17 @@ function makeZeni(charge = vi.fn(async () => RESULT)): ZeniPay {
     checkPaymentReadiness: vi.fn(),
     suggestChainSwitch: vi.fn(),
     charge,
-  } as unknown as ZeniPay;
+  } as unknown as ErenPay;
 }
 
 const INPUT = { amount: "49.00", currency: "ETH", network: "base" } as const;
 
-describe("useZeniCharge", () => {
+describe("useErenCharge", () => {
   it("monta en IDLE y ejecuta el cobro con el referenceId del hook", async () => {
     const charge = vi.fn(async (_params: ChargeParams, _options: ChargeOptions) => RESULT);
-    const zeni = makeZeni(charge);
+    const eren = makeEren(charge);
     const wallet = makeWallet();
-    const { result } = renderHook(() => useZeniCharge(zeni, "ord_hook", { wallet }));
+    const { result } = renderHook(() => useErenCharge(eren, "ord_hook", { wallet }));
 
     expect(result.current.status).toBe("IDLE");
     expect(result.current.configured).toBe(true);
@@ -69,7 +69,7 @@ describe("useZeniCharge", () => {
       return RESULT;
     });
     const { result } = renderHook(() =>
-      useZeniCharge(makeZeni(charge), "ord_states", { wallet: makeWallet() }),
+      useErenCharge(makeEren(charge), "ord_states", { wallet: makeWallet() }),
     );
 
     await act(async () => {
@@ -85,7 +85,7 @@ describe("useZeniCharge", () => {
       throw failure;
     });
     const { result } = renderHook(() =>
-      useZeniCharge(makeZeni(charge), "ord_error", { wallet: makeWallet() }),
+      useErenCharge(makeEren(charge), "ord_error", { wallet: makeWallet() }),
     );
 
     await act(async () => {
@@ -97,7 +97,7 @@ describe("useZeniCharge", () => {
   });
 
   it("no rompe el render sin SDK y falla con ConfigError al cobrar", async () => {
-    const { result } = renderHook(() => useZeniCharge(null, "ord_null"));
+    const { result } = renderHook(() => useErenCharge(null, "ord_null"));
 
     expect(result.current.status).toBe("IDLE");
     expect(result.current.configured).toBe(false);
@@ -111,7 +111,7 @@ describe("useZeniCharge", () => {
   });
 
   it("falla con ConfigError si no hay wallet", async () => {
-    const { result } = renderHook(() => useZeniCharge(makeZeni(), "ord_wallet"));
+    const { result } = renderHook(() => useErenCharge(makeEren(), "ord_wallet"));
 
     await act(async () => {
       await expect(result.current.charge(INPUT)).rejects.toBeInstanceOf(ConfigError);
@@ -121,7 +121,7 @@ describe("useZeniCharge", () => {
 
   it("reset() vuelve a IDLE", async () => {
     const { result } = renderHook(() =>
-      useZeniCharge(makeZeni(), "ord_reset", { wallet: makeWallet() }),
+      useErenCharge(makeEren(), "ord_reset", { wallet: makeWallet() }),
     );
 
     await act(async () => {

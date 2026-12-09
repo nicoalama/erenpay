@@ -3,11 +3,11 @@ import type {
   VerificationStore,
   VerifyPaymentOptions,
   VerifyPaymentParams,
-  ZeniConfig,
-  ZeniRpcClient,
-  ZeniVerificationReason,
-  ZeniVerificationResult,
-  ZeniVerificationStatus,
+  ErenConfig,
+  ErenRpcClient,
+  ErenVerificationReason,
+  ErenVerificationResult,
+  ErenVerificationStatus,
 } from "../types";
 import { formatAmount, parseAmount } from "./amount";
 import {
@@ -101,7 +101,7 @@ function decodeTransferInput(input: unknown): DecodedTransfer | undefined {
 }
 
 function rpcRequest<T>(
-  rpc: ZeniRpcClient,
+  rpc: ErenRpcClient,
   method: string,
   params: readonly unknown[],
   retry: VerifyPaymentOptions["retry"],
@@ -118,7 +118,7 @@ function rpcRequest<T>(
 }
 
 async function readChainId(
-  rpc: ZeniRpcClient,
+  rpc: ErenRpcClient,
   retry: VerifyPaymentOptions["retry"],
 ): Promise<number> {
   const value = await rpcRequest<unknown>(rpc, "eth_chainId", [], retry);
@@ -136,13 +136,13 @@ async function readChainId(
  * registra el `referenceId` para que un mismo pago no se cuente dos veces.
  *
  * Devuelve estados en vez de lanzar por un pago inválido; los errores de
- * configuración o de validación de parámetros sí se lanzan como `ZeniError`.
+ * configuración o de validación de parámetros sí se lanzan como `ErenError`.
  */
 export async function verifyPayment(
-  config: ZeniConfig,
+  config: ErenConfig,
   params: VerifyPaymentParams,
   options: VerifyPaymentOptions = {},
-): Promise<ZeniVerificationResult> {
+): Promise<ErenVerificationResult> {
   const chain = requireChain(config, params.network);
   const currency = params.currency ?? chain.nativeCurrency;
 
@@ -202,15 +202,15 @@ export async function verifyPayment(
   };
 
   const finish = (
-    status: ZeniVerificationStatus,
-    reason: ZeniVerificationReason,
-    extra: Partial<Omit<ZeniVerificationResult, "status" | "reason">> = {},
-  ): ZeniVerificationResult => {
-    const result: ZeniVerificationResult = { ...base, ...extra, status, reason };
+    status: ErenVerificationStatus,
+    reason: ErenVerificationReason,
+    extra: Partial<Omit<ErenVerificationResult, "status" | "reason">> = {},
+  ): ErenVerificationResult => {
+    const result: ErenVerificationResult = { ...base, ...extra, status, reason };
     if (options.onAudit !== undefined) {
       try {
         options.onAudit({
-          type: "ZENI_PAYMENT_VERIFICATION",
+          type: "EREN_PAYMENT_VERIFICATION",
           referenceId,
           transactionHash,
           network: params.network,

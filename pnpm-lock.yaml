@@ -209,7 +209,7 @@ importers:
 
   packages/react:
     dependencies:
-      '@zenipay/core':
+      '@erenpay/core':
         specifier: workspace:*
         version: link:../core
       qrcode.react:

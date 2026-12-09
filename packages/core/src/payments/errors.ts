@@ -1,4 +1,4 @@
-export type ZeniErrorType =
+export type ErenErrorType =
   | "CONFIG"
   | "VALIDATION"
   | "CHAIN"
@@ -10,37 +10,37 @@ export type ZeniErrorType =
   | "IDEMPOTENCY"
   | "UNKNOWN";
 
-export type ZeniErrorCode =
-  | "ZENI-001_RETRY_REQUIRED"
-  | "ZENI-002_USER_REJECTED"
-  | "ZENI-003_INSUFFICIENT_FUNDS"
-  | "ZENI-004_CHAIN_MISMATCH"
-  | "ZENI-005_INVALID_CONFIG"
-  | "ZENI-006_DUPLICATE_REF"
-  | "ZENI-007_INVALID_AMOUNT"
-  | "ZENI-008_MISSING_TOKEN"
-  | "ZENI-009_TX_FAILED"
-  | "ZENI-010_UNKNOWN"
-  | "ZENI-011_UNSUPPORTED_CURRENCY"
-  | "ZENI-012_INVALID_REFERENCE"
-  | "ZENI-013_INVALID_TOKEN"
-  | "ZENI-014_INVALID_HASH"
-  | "ZENI-015_INVALID_VERIFICATION";
+export type ErenErrorCode =
+  | "EREN-001_RETRY_REQUIRED"
+  | "EREN-002_USER_REJECTED"
+  | "EREN-003_INSUFFICIENT_FUNDS"
+  | "EREN-004_CHAIN_MISMATCH"
+  | "EREN-005_INVALID_CONFIG"
+  | "EREN-006_DUPLICATE_REF"
+  | "EREN-007_INVALID_AMOUNT"
+  | "EREN-008_MISSING_TOKEN"
+  | "EREN-009_TX_FAILED"
+  | "EREN-010_UNKNOWN"
+  | "EREN-011_UNSUPPORTED_CURRENCY"
+  | "EREN-012_INVALID_REFERENCE"
+  | "EREN-013_INVALID_TOKEN"
+  | "EREN-014_INVALID_HASH"
+  | "EREN-015_INVALID_VERIFICATION";
 
-export class ZeniError extends Error {
-  readonly code: ZeniErrorCode;
-  readonly type: ZeniErrorType;
+export class ErenError extends Error {
+  readonly code: ErenErrorCode;
+  readonly type: ErenErrorType;
   /** true si el error es transitorio y puede reintentarse sin riesgo. */
   readonly retryable: boolean;
 
   constructor(
-    code: ZeniErrorCode,
-    type: ZeniErrorType,
+    code: ErenErrorCode,
+    type: ErenErrorType,
     message: string,
     options: { retryable?: boolean; cause?: unknown } = {},
   ) {
     super(message);
-    this.name = "ZeniError";
+    this.name = "ErenError";
     this.code = code;
     this.type = type;
     this.retryable = options.retryable ?? false;
@@ -50,34 +50,34 @@ export class ZeniError extends Error {
   }
 }
 
-export class NetworkError extends ZeniError {
+export class NetworkError extends ErenError {
   constructor(message = "La red o el RPC no respondió. Reintentá en unos segundos.", cause?: unknown) {
-    super("ZENI-001_RETRY_REQUIRED", "NETWORK", message, { retryable: true, ...(cause !== undefined ? { cause } : {}) });
+    super("EREN-001_RETRY_REQUIRED", "NETWORK", message, { retryable: true, ...(cause !== undefined ? { cause } : {}) });
     this.name = "NetworkError";
   }
 }
 
-export class UserRejectionError extends ZeniError {
+export class UserRejectionError extends ErenError {
   constructor(message = "El usuario rechazó la transacción en su wallet.") {
-    super("ZENI-002_USER_REJECTED", "USER_REJECTION", message);
+    super("EREN-002_USER_REJECTED", "USER_REJECTION", message);
     this.name = "UserRejectionError";
   }
 }
 
-export class InsufficientFundsError extends ZeniError {
+export class InsufficientFundsError extends ErenError {
   constructor(message = "Saldo insuficiente para cubrir el monto del cobro.") {
-    super("ZENI-003_INSUFFICIENT_FUNDS", "BALANCE", message);
+    super("EREN-003_INSUFFICIENT_FUNDS", "BALANCE", message);
     this.name = "InsufficientFundsError";
   }
 }
 
-export class ChainMismatchError extends ZeniError {
+export class ChainMismatchError extends ErenError {
   readonly expectedChainId: number;
   readonly actualChainId: number;
 
   constructor(expectedChainId: number, actualChainId: number) {
     super(
-      "ZENI-004_CHAIN_MISMATCH",
+      "EREN-004_CHAIN_MISMATCH",
       "CHAIN",
       `La wallet está en la red ${actualChainId}, pero el cobro requiere la red ${expectedChainId}.`,
     );
@@ -87,40 +87,40 @@ export class ChainMismatchError extends ZeniError {
   }
 }
 
-export class ConfigError extends ZeniError {
+export class ConfigError extends ErenError {
   constructor(message: string) {
-    super("ZENI-005_INVALID_CONFIG", "CONFIG", message);
+    super("EREN-005_INVALID_CONFIG", "CONFIG", message);
     this.name = "ConfigError";
   }
 }
 
-export class IdempotencyError extends ZeniError {
+export class IdempotencyError extends ErenError {
   constructor(message: string) {
-    super("ZENI-006_DUPLICATE_REF", "IDEMPOTENCY", message);
+    super("EREN-006_DUPLICATE_REF", "IDEMPOTENCY", message);
     this.name = "IdempotencyError";
   }
 }
 
-export class InvalidAmountError extends ZeniError {
+export class InvalidAmountError extends ErenError {
   constructor(message: string) {
-    super("ZENI-007_INVALID_AMOUNT", "VALIDATION", message);
+    super("EREN-007_INVALID_AMOUNT", "VALIDATION", message);
     this.name = "InvalidAmountError";
   }
 }
 
-export class MissingTokenError extends ZeniError {
+export class MissingTokenError extends ErenError {
   constructor(message: string) {
-    super("ZENI-008_MISSING_TOKEN", "VALIDATION", message);
+    super("EREN-008_MISSING_TOKEN", "VALIDATION", message);
     this.name = "MissingTokenError";
   }
 }
 
-export class UnsupportedCurrencyError extends ZeniError {
+export class UnsupportedCurrencyError extends ErenError {
   readonly currency: string;
 
   constructor(currency: string, network: string, supported: readonly string[]) {
     super(
-      "ZENI-011_UNSUPPORTED_CURRENCY",
+      "EREN-011_UNSUPPORTED_CURRENCY",
       "VALIDATION",
       `La moneda "${currency}" no está habilitada en ${network}. Monedas disponibles: ${supported.join(", ")}.`,
     );
@@ -129,44 +129,44 @@ export class UnsupportedCurrencyError extends ZeniError {
   }
 }
 
-export class InvalidReferenceError extends ZeniError {
+export class InvalidReferenceError extends ErenError {
   constructor(message: string) {
-    super("ZENI-012_INVALID_REFERENCE", "VALIDATION", message);
+    super("EREN-012_INVALID_REFERENCE", "VALIDATION", message);
     this.name = "InvalidReferenceError";
   }
 }
 
-export class InvalidTokenError extends ZeniError {
+export class InvalidTokenError extends ErenError {
   constructor(message: string) {
-    super("ZENI-013_INVALID_TOKEN", "VALIDATION", message);
+    super("EREN-013_INVALID_TOKEN", "VALIDATION", message);
     this.name = "InvalidTokenError";
   }
 }
 
-export class InvalidTransactionHashError extends ZeniError {
+export class InvalidTransactionHashError extends ErenError {
   constructor(message = "El hash de transacción no tiene el formato 0x + 64 hex.") {
-    super("ZENI-014_INVALID_HASH", "VALIDATION", message);
+    super("EREN-014_INVALID_HASH", "VALIDATION", message);
     this.name = "InvalidTransactionHashError";
   }
 }
 
-export class InvalidVerificationParamsError extends ZeniError {
+export class InvalidVerificationParamsError extends ErenError {
   constructor(message: string) {
-    super("ZENI-015_INVALID_VERIFICATION", "VALIDATION", message);
+    super("EREN-015_INVALID_VERIFICATION", "VALIDATION", message);
     this.name = "InvalidVerificationParamsError";
   }
 }
 
-export class TransactionError extends ZeniError {
+export class TransactionError extends ErenError {
   constructor(message = "La transacción no pudo enviarse.", cause?: unknown) {
-    super("ZENI-009_TX_FAILED", "WALLET", message, cause !== undefined ? { cause } : {});
+    super("EREN-009_TX_FAILED", "WALLET", message, cause !== undefined ? { cause } : {});
     this.name = "TransactionError";
   }
 }
 
-export class UnknownWalletError extends ZeniError {
+export class UnknownWalletError extends ErenError {
   constructor(message = "La wallet devolvió un error desconocido.", cause?: unknown) {
-    super("ZENI-010_UNKNOWN", "UNKNOWN", message, cause !== undefined ? { cause } : {});
+    super("EREN-010_UNKNOWN", "UNKNOWN", message, cause !== undefined ? { cause } : {});
     this.name = "UnknownWalletError";
   }
 }
@@ -175,8 +175,8 @@ export class UnknownWalletError extends ZeniError {
  * Traduce errores de wallets (EIP-1193), viem/wagmi o del RPC a la jerarquía
  * tipada del SDK. El host puede reaccionar al `code` sin parsear mensajes.
  */
-export function mapWalletError(error: unknown): ZeniError {
-  if (error instanceof ZeniError) {
+export function mapWalletError(error: unknown): ErenError {
+  if (error instanceof ErenError) {
     return error;
   }
 
@@ -197,7 +197,7 @@ export function mapWalletError(error: unknown): ZeniError {
     return new NetworkError("El RPC o la wallet no respondieron a tiempo.", error);
   }
   if (raw.includes("gas")) {
-    return new ZeniError("ZENI-001_RETRY_REQUIRED", "GAS", "No se pudo estimar el gas de la transacción.", {
+    return new ErenError("EREN-001_RETRY_REQUIRED", "GAS", "No se pudo estimar el gas de la transacción.", {
       retryable: true,
       cause: error,
     });
