@@ -1,6 +1,6 @@
 # @erenpay/core
 
-Non-custodial crypto payment engine embeddable in React/Next.js apps.
+Non-custodial, embeddable crypto payment engine.
 The host app defines amount, network and asset; ErenPay executes or prepares
 the transfer **without custody and without a central server**. Critical
 configuration is read from **environment variables** (`ERENPAY_*`): no
