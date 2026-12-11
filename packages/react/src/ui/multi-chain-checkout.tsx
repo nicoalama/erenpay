@@ -155,7 +155,7 @@ export function MultiChainCheckout({
 
   const [status, setStatus] = useState<MultiChainCheckoutStatus>("IDLE");
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<CheckoutPaymentResult | null>(null);
+  const [_result, setResult] = useState<CheckoutPaymentResult | null>(null);
   const [showQr, setShowQr] = useState(false);
   const [qrUri, setQrUri] = useState<string | null>(null);
   const [txHash, setTxHash] = useState<string | null>(null);
