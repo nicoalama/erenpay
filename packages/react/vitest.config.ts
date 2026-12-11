@@ -5,5 +5,8 @@ export default defineConfig({
     environment: "jsdom",
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     restoreMocks: true,
+    coverage: {
+      exclude: ["src/ui/**", "scripts/**", "src/index.ts", "tsup.config.ts", "vitest.config.ts", "dist/**"],
+    },
   },
 });
