@@ -1,0 +1,67 @@
+
+/* ErenPay UI tokens (React web). Import this file once: import '@erenpay/react/styles.css' */
+:root {
+  --eren-primary: #4FDBC8;
+  --eren-on-primary: #003731;
+  --eren-surface: #0E1418;
+  --eren-surface-container-lowest: #090F13;
+  --eren-surface-container-low: #161C21;
+  --eren-surface-container: #1A2025;
+  --eren-surface-container-high: #252B2F;
+  --eren-on-surface: #DDE3E9;
+  --eren-on-surface-variant: #BBCAC6;
+  --eren-outline-variant: #3C4947;
+  --eren-error: #FFB4AB;
+  --eren-radius: 8px;
+  --eren-font-body: var(--font-geist, ui-sans-serif, system-ui, -apple-system, sans-serif);
+  --eren-font-display: var(--font-space-grotesk, ui-sans-serif, system-ui, -apple-system, sans-serif);
+  --eren-font-code: var(--font-space-mono, ui-monospace, SFMono-Regular, monospace);
+}
+
+/* token color utilities */
+.eren-ui .text-on-surface, .text-on-surface { color: var(--eren-on-surface); }
+.text-on-surface-variant { color: var(--eren-on-surface-variant); }
+.text-primary { color: var(--eren-primary); }
+.text-error { color: var(--eren-error); }
+.bg-surface-container-lowest { background-color: var(--eren-surface-container-lowest); }
+.bg-surface-container-low { background-color: var(--eren-surface-container-low); }
+.bg-surface-container { background-color: var(--eren-surface-container); }
+.bg-surface-container-high { background-color: var(--eren-surface-container-high); }
+.border-outline-variant { border-color: var(--eren-outline-variant); }
+.border-primary { border-color: var(--eren-primary); }
+.border-error { border-color: var(--eren-error); }
+
+/* fonts */
+.font-body, .font-label, .font-title { font-family: var(--eren-font-body); }
+.font-display, .font-headline { font-family: var(--eren-font-display); }
+.font-code { font-family: var(--eren-font-code); }
+
+/* font sizes (match erenpay-web scale) */
+.text-display-md-mobile { font-size: 28px; line-height: 34px; letter-spacing: -0.5px; font-weight: 700; }
+.text-title-lg { font-size: 20px; line-height: 26px; font-weight: 600; }
+.text-body-md { font-size: 15px; line-height: 24px; font-weight: 400; }
+.text-body-sm { font-size: 13px; line-height: 20px; font-weight: 400; }
+.text-label-lg { font-size: 14px; line-height: 20px; letter-spacing: 0.1px; font-weight: 500; }
+.text-label-md { font-size: 12px; line-height: 16px; letter-spacing: 0.2px; font-weight: 500; }
+.text-label-sm { font-size: 11px; line-height: 14px; letter-spacing: 0.3px; font-weight: 500; }
+.text-code-sm { font-size: 12px; line-height: 18px; font-weight: 400; font-family: var(--eren-font-code); }
+
+/* opacity variants used */
+.text-on-surface-variant\/70 { color: color-mix(in srgb, var(--eren-on-surface-variant) 70%, transparent); }
+.text-on-surface-variant\/60 { color: color-mix(in srgb, var(--eren-on-surface-variant) 60%, transparent); }
+.text-on-surface-variant\/40 { color: color-mix(in srgb, var(--eren-on-surface-variant) 40%, transparent); }
+.text-on-surface-variant\/80 { color: color-mix(in srgb, var(--eren-on-surface-variant) 80%, transparent); }
+.bg-on-surface\/10 { background-color: color-mix(in srgb, var(--eren-on-surface) 10%, transparent); }
+.hover\:bg-on-surface\/20:hover { background-color: color-mix(in srgb, var(--eren-on-surface) 20%, transparent); }
+.bg-surface-container-low\/60 { background-color: color-mix(in srgb, var(--eren-surface-container-low) 60%, transparent); }
+.divide-outline-variant\/60 > :not([hidden]) ~ :not([hidden]) { border-color: color-mix(in srgb, var(--eren-outline-variant) 60%, transparent); }
+
+/* focus/hover helpers relying on tokens */
+.focus-visible\:outline-primary:focus-visible { outline-color: var(--eren-primary); }
+.focus\:border-primary:focus { border-color: var(--eren-primary); }
+.hover\:border-primary:hover { border-color: var(--eren-primary); }
+.hover\:text-primary:hover { color: var(--eren-primary); }
+.hover\:text-error:hover { color: var(--eren-error); }
+.hover\:border-error:hover { border-color: var(--eren-error); }
+.hover\:text-on-surface:hover { color: var(--eren-on-surface); }
+.hover\:bg-surface-container-high:hover { background-color: var(--eren-surface-container-high); }

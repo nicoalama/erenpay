@@ -1,7 +1,7 @@
 {
   "name": "@erenpay/react",
-  "version": "0.0.0",
-  "description": "Hooks y componentes React para ErenPay",
+  "version": "1.2.0",
+  "description": "React hooks and UI components for ErenPay",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -20,6 +20,12 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./tailwind-preset": {
+      "types": "./dist/tailwind-preset.d.ts",
+      "import": "./dist/tailwind-preset.js",
+      "require": "./dist/tailwind-preset.cjs"
     }
   },
   "files": [
@@ -28,15 +34,16 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && node scripts/postbuild.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --coverage.reporter=text --coverage.reporter=lcov --coverage.thresholds.lines=90 --coverage.thresholds.statements=90 --coverage.thresholds.functions=75 --coverage.thresholds.branches=80",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "qrcode.react": "^4.2.0",
-    "@erenpay/core": "workspace:*"
+    "@erenpay/core": "workspace:*",
+    "lucide-react": "^0.511.0",
+    "qrcode.react": "^4.2.0"
   },
   "peerDependencies": {
     "react": ">=18",
