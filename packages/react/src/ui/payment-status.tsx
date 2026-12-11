@@ -108,7 +108,6 @@ export function PaymentStatus({
             const done = status === "failed" ? index < currentIndex : currentIndex > index || status === "confirmed";
             const current = effective === step && status !== "failed";
             const failedHere = status === "failed" && index === Math.max(currentIndex, 0);
-            const stepColor = failedHere ? errorColor : done || current ? accentColor : undefined;
             return (
               <li key={step} className="flex items-start gap-3">
                 <span className="mt-0.5">
