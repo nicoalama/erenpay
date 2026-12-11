@@ -3,16 +3,16 @@
 [![CI](https://github.com/nicoalama/erenpay/actions/workflows/ci.yml/badge.svg)](https://github.com/nicoalama/erenpay/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Motor de cobros cripto **non-custodial** y embebible para apps React/Next.js.
-La app host define el monto y ErenPay ejecuta la transferencia sin custodia ni
-servidor central. La configuración se lee de **variables de entorno**: no hay
-administración en caliente ni base de datos.
+Non-custodial, embeddable crypto payment engine.
+The host app defines the amount and ErenPay executes the transfer with no custody
+and no central server. Configuration is read from **environment variables**: no
+hot-swappable admin config, no database.
 
 ## Estructura
 
 ```
 packages/core    SDK core: ErenConfig, getConfig(), createErenPay(), charge()
-packages/react   Hooks y componentes React
+packages/react   React hooks and UI components
 docs/            Guía de integración y ejemplos
 ```
 

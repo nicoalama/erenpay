@@ -1,7 +1,7 @@
 {
   "name": "@erenpay/core",
   "version": "1.2.0",
-  "description": "Motor de cobros cripto non-custodial y embebible para apps React/Next.js",
+  "description": "Non-custodial, embeddable crypto payment engine",
   "license": "MIT",
   "repository": {
     "type": "git",
