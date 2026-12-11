@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { QRCodeCanvas } from "qrcode.react";
 import { getWebVariant, resolveWebRpcUrl, type WebEnvironment, type WebNetworkKey } from './networks';
 
